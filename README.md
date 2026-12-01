@@ -1,2 +1,2 @@
-# basic-rust-template
+# rmgui
 Basic Rust template under BSD 3-clause license.
