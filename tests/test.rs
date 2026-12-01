@@ -1,4 +1,4 @@
-use basic_rust_template::*;
+use rmgui::*;
 
 #[test]
 fn test(){}
