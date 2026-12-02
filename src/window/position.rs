@@ -44,12 +44,3 @@ impl<T:Copy>Position<T>{
         self
     }
 }
-
-impl<T:Integer>Position<T>{
-    pub(super)const fn zero()->Self{
-        Self::new(
-            T::ZERO,
-            T::ZERO
-        )
-    }
-}

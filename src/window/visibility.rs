@@ -1,17 +1,17 @@
 pub(super)struct Visibility{
-    is_transparent:bool,
     is_hidden:bool,
+    is_transparent:bool,
     is_on_screenshare:bool,
-    is_on_tasklbar:bool
+    is_on_taskbar:bool
 }
 
 impl Visibility{
-    pub(super)const fn default()->Self{
+    pub(super)const fn new(is_hidden:bool,is_transparent:bool,is_on_screenshare:bool,is_on_taskbar:bool)->Self{
         Self{
-            is_hidden:false,
-            is_transparent:false,
-            is_on_screenshare:true,
-            is_on_tasklbar:true
+            is_hidden,
+            is_transparent,
+            is_on_screenshare,
+            is_on_taskbar
         }
     }
 
@@ -28,7 +28,7 @@ impl Visibility{
     }
 
     pub(super)const fn is_on_taskbar(&self)->bool{
-        self.is_on_tasklbar
+        self.is_on_taskbar
     }
 
     pub(super)const fn change_is_hidden(&mut self,is_hidden:bool)->&mut Self{
@@ -47,7 +47,7 @@ impl Visibility{
     }
 
     pub(super)const fn change_is_on_taskbar(&mut self,is_on_taskbar:bool)->&mut Self{
-        self.is_on_tasklbar=is_on_taskbar;
+        self.is_on_taskbar=is_on_taskbar;
         self
     }
 }
