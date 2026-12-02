@@ -16,7 +16,7 @@ struct WindowData{
     title:String,
     icons:Icons,
 
-    sizes:Sizes<u32>,
+    sizes:WindowSize<u32>,
     is_resizable:Size<bool>,
     position:Position<i32>,
 

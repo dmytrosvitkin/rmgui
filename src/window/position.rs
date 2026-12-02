@@ -5,12 +5,12 @@ pub(super)struct Position<T>{
     y:T
 }
 
-impl <T:Integer>Position<T>{
-    pub(super)const fn default()->Self{
+impl<T:Copy>Position<T>{
+    pub(super)const fn new(x:T,y:T)->Self{
         Self{
-            x:T::ZERO,
-            y:T::ZERO
-        }
+            x,
+            y
+        }        
     }
 
     pub(super)const fn get_x(&self)->T{
@@ -42,5 +42,14 @@ impl <T:Integer>Position<T>{
         self.x=x;
         self.y=y;
         self
+    }
+}
+
+impl<T:Integer>Position<T>{
+    pub(super)const fn zero()->Self{
+        Self::new(
+            T::ZERO,
+            T::ZERO
+        )
     }
 }
