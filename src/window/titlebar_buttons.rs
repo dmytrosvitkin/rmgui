@@ -1,3 +1,4 @@
+#[derive(Clone,Copy)]
 pub(super)struct TitlebarButtons{
     minimize_button:bool,
     maximize_button:bool,

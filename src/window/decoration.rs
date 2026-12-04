@@ -1,3 +1,4 @@
+#[derive(Clone,Copy)]
 pub(super)struct Decoration{
     is_decorated:bool
 }

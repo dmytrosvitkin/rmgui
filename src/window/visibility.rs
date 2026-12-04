@@ -1,3 +1,4 @@
+#[derive(Clone,Copy)]
 pub(super)struct Visibility{
     is_hidden:bool,
     is_transparent:bool,
