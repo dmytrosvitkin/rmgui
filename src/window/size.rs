@@ -85,9 +85,9 @@ impl<T:Copy>WindowSize<T>{
 
     pub(super)const fn get_all_sizes(&self)->[Size<T>;3]{
         [
-            self.size,
-            self.min_size,
-            self.max_size
+            self.get_size(),
+            self.get_min_size(),
+            self.get_max_size()
         ]
     }
 
@@ -107,9 +107,9 @@ impl<T:Copy>WindowSize<T>{
     }
 
     pub(super)const fn set_all_sizes(&mut self,size:Size<T>,min_size:Size<T>,max_size:Size<T>)->&mut Self{
-        self.size=size;
-        self.min_size=min_size;
-        self.max_size=max_size;
         self
+            .set_size(size)
+            .set_min_size(min_size)
+            .set_max_size(max_size)
     }
 }

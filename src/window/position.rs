@@ -23,8 +23,8 @@ impl<T:Copy>Position<T>{
 
     pub(super)const fn get_x_y(&self)->[T;2]{
         [
-            self.x,
-            self.y
+            self.get_x(),
+            self.get_y()
         ]
     }
 
@@ -39,8 +39,8 @@ impl<T:Copy>Position<T>{
     }
 
     pub(super)const fn set_x_y(&mut self,x:T,y:T)->&mut Self{
-        self.x=x;
-        self.y=y;
         self
+            .set_x(x)
+            .set_y(y)
     }
 }

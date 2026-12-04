@@ -49,9 +49,9 @@ impl TitlebarButtons{
     }
 
     pub(super)const fn set_all_buttons_states(&mut self,minimize_button_state:bool,maximize_button_state:bool,close_button_state:bool)->&mut Self{
-        self.minimize_button=minimize_button_state;
-        self.maximize_button=maximize_button_state;
-        self.close_button=close_button_state;
         self
+            .set_minimize_button_state(minimize_button_state)
+            .set_maximize_button_state(maximize_button_state)
+            .set_close_button_state(close_button_state)
     }
 }
