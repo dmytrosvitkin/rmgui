@@ -1,6 +1,9 @@
 mod window;
     pub use window::*;
 
+mod id;
+    use id::*;
+
 mod size;
     use size::*;
 
@@ -18,3 +21,6 @@ mod titlebar_buttons;
 
 mod visibility;
     use visibility::*;
+
+mod fullscreen;
+    use fullscreen::*;

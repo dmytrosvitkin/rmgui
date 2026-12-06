@@ -1,5 +1,3 @@
-use crate::utils::integer_traits::Integer;
-
 pub(super)struct Position<T>{
     x:T,
     y:T

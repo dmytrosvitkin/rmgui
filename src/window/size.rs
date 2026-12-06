@@ -1,5 +1,3 @@
-use crate::utils::integer_traits::UnsignedInteger;
-
 #[derive(Clone,Copy)]
 pub(super)struct Size<T>{
     width:T,
@@ -43,15 +41,6 @@ impl<T:Copy>Size<T>{
         self.width=width;
         self.height=height;
         self
-    }
-}
-
-impl<T:UnsignedInteger>Size<T>{
-    pub(super)const fn zero()->Self{
-        Self::new(
-            T::ZERO,
-            T::ZERO
-        )
     }
 }
 
