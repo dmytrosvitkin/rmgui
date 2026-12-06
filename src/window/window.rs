@@ -34,122 +34,53 @@ struct WindowData{
     fullscreen:FullscreenSetting
 }
 
-impl WindowData{
-    fn new(
-        is_running:bool,
-
-        title:Title,
-        icons:WindowIcons,
-
-        size:WindowSize<u32>,
-        is_resizable:Size<bool>,
-        position:Position<i32>,
-
-        decoration:DecorationSetting,
-        titlebar_buttons:TitlebarButtons,
-        visibility:VisibilitySetting,
-        fullscreen:FullscreenSetting
-    )
-    ->Self
-    {
-        Self{
-            is_running,
-
-            title,
-            icons,
-
-            size,
-            is_resizable,
-            position,
-
-            decoration,
-            titlebar_buttons,
-            visibility,
-            fullscreen
-        }
-    }
-
-    const fn is_running(&self)->bool{
-        self.is_running
-    }
-
-    const fn change_is_running(&mut self,is_running:bool)->&mut Self{
-        self.is_running=is_running;
-        self
-    }
-
-    const fn get_title_as_ref(&self)->&Title{
-        &self.title
-    }
-
-    fn get_title(&self)->Title{
-        self.title.clone()
-    }
-
-    fn set_title(&mut self,title:Title)->&mut Self{
-        self.title=title;
-        self
-    }
-
-    const fn get_icons_as_ref(&self)->&WindowIcons{
-        &self.icons
-    }
-
-    fn get_icons(&self)->WindowIcons{
-        self.icons.clone()
-    }
-
-    fn set_icons(&mut self,icons:WindowIcons)->&mut Self{
-        self.icons=icons;
-        self
-    }
-}
-
 impl Default for WindowData{
     fn default()->Self{
-        Self::new(
-            false,
+        Self{
+            is_running:false,
 
-            Title::from_str(
+            title:Title::from_str(
                 "New Application Window"
             ),
-            WindowIcons::new(
+            icons:WindowIcons::new(
                 None,
                 None
             ),
 
-            WindowSize::new(
+            size:WindowSize::new(
                 Size::new(800,600),
                 Size::new(0,0),
                 Size::new(u32::MAX,u32::MAX)
             ),
-            Size::new(
+            is_resizable:Size::new(
                 true,
                 true
             ),
-            Position::new(
+            position:Position::new(
                 0,
                 0
             ),
 
-            DecorationSetting::new(true),
-            TitlebarButtons::new(
+            decoration:DecorationSetting::new(
+                true
+            ),
+            titlebar_buttons:TitlebarButtons::new(
                 true,
                 true,
                 true
             ),
-            VisibilitySetting::new(
+            visibility:VisibilitySetting::new(
                 false,
                 false,
                 true,
                 true
             ),
-            FullscreenSetting::new(
+            fullscreen:FullscreenSetting::new(
                 false,
                 false,
                 FullscreenMode::None
             )
-        )
+        }
     }
 }
 
