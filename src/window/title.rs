@@ -1,0 +1,33 @@
+pub(super)struct Title{
+    title:Box<str>
+}
+
+impl Title{
+    pub(super)const fn new(title:Box<str>)->Self{
+        Self{
+            title
+        }
+    }
+
+    pub(super) fn from_str(title_str:&str)->Self{
+        Self::new(title_str.into())
+    }
+
+    pub(super)const fn as_str(&self)->&str{
+        &*self.title
+    }
+
+    pub(super)fn get_title(&self)->Box<str>{
+        self.title.clone()
+    }
+
+    pub(super)fn set_title(&mut self,title:Box<str>)->&mut Self{
+        self.title=title;
+        self
+    }
+
+    pub(super)fn set_str_title(&mut self,title:&str)->&mut Self{
+        self.title=title.into();
+        self
+    }
+}

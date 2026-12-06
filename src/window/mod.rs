@@ -13,8 +13,8 @@ mod position;
 mod icon;
     use icon::*;
 
-mod decoration;
-    use decoration::*;
+mod decorations;
+    use decorations::*;
 
 mod titlebar_buttons;
     use titlebar_buttons::*;
@@ -24,3 +24,6 @@ mod visibility;
 
 mod fullscreen;
     use fullscreen::*;
+
+mod title;
+    use title::*;
