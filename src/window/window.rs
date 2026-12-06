@@ -12,11 +12,6 @@ use super::decoration::*;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
 
-#[derive(Clone,Copy)]
-pub struct Window{
-    window_id:Id<u32>
-}
-
 #[derive(Clone)]
 struct WindowData{
     is_running:bool,
@@ -143,5 +138,25 @@ impl WindowDataUnit{
     fn set_window_data_unit(&mut self,window_data_unit:Option<Box<WindowData>>)->&mut Self{
         self.window_data_unit=window_data_unit;
         self
+    }
+}
+
+#[derive(Clone,Copy)]
+pub struct Window{
+    window_id:Id<u32>
+}
+
+impl Window{
+    pub fn dafault()->Self{
+        let window_data:WindowData=WindowData::default();
+        let window_data_unit:WindowDataUnit=WindowDataUnit::from_window_data(window_data);
+
+        let window_registry_len:u32=WINDOW_REGISTRY.read().iter().len()as u32;
+
+        /// HERE        
+
+        Self{
+            window_id:Id::new(window_registry_len-1)
+        }
     }
 }
