@@ -12,11 +12,10 @@ use super::position::*;
 use super::decoration::*;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
-static OBSOLETE_DISTS:RwLock<Vec<Id<u32>>>=RwLock::new(Vec::new());
 
+#[derive(Clone,Copy)]
 pub struct Window{
-    window_id:Id<u32>,// IDs are reusable, that way WINDOW_REGISTRY takes less space. IDs are determined by the `WindowDataUnit`'s index in `WINDOW_REGISTRY`.
-    window_dist_id:Id<u32>// "Distinctifiers" are not reusable, that way a new window with reused ID has a different "distinctifier".
+    window_id:Id<u32>
 }
 
 struct WindowData{
@@ -36,6 +35,11 @@ struct WindowData{
 }
 
 struct WindowDataUnit{
-    window_data_unit:Box<Option<WindowData>>
+    window_data_unit:Option<Box<WindowData>>
 }
 
+impl WindowData{
+    const fn default()->Self{
+        Self{is_running:false,title:String::from("New Application Window"),icons:None, sizes: (), is_resizable: (), position: (), decoration: (), titlebar_buttons: (), visibility: (), fullscreen: () }
+    }
+}
