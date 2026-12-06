@@ -1,7 +1,5 @@
 use std::sync::RwLock;
 
-use winit::window::Fullscreen;
-
 use super::title::*;
 use super::fullscreen::*;
 use super::id::*;
@@ -35,11 +33,7 @@ struct WindowData{
     fullscreen:FullscreenSetting
 }
 
-struct WindowDataUnit{
-    window_data_unit:Option<Box<WindowData>>
-}
-
-impl WindowData{
+impl Default for WindowData{
     fn default()->Self{
         Self{
             is_running:false,
@@ -84,5 +78,53 @@ impl WindowData{
                 FullscreenMode::None
             )
         }
+    }
+}
+
+struct WindowDataUnit{
+    window_data_unit:Option<Box<WindowData>>
+}
+
+impl WindowDataUnit{
+    fn new(window_data_unit:Option<Box<WindowData>>)->Self{
+        Self{
+            window_data_unit
+        }
+    }
+
+    fn from_window_data(window_data:WindowData)->Self{
+        Self{
+            window_data_unit:Some(Box::new(window_data))
+        }
+    }
+
+    const fn none()->Self{
+        Self{
+            window_data_unit:None
+        }
+    }
+
+    const fn as_window_data(&self)->Option<&WindowData>{
+        match &self.window_data_unit{
+            Some(boxed_window_data)=>Some(boxed_window_data),
+            None=>None
+        }
+    }
+
+    fn get_window_data_unit(&mut self)->Option<Box<WindowData>>{
+        self.window_data_unit.take()
+    }
+
+    const fn is_none(&self)->bool{
+        self.window_data_unit.is_none()
+    }
+
+    const fn is_some(&self)->bool{
+        self.window_data_unit.is_some()
+    }
+
+    fn delete(&mut self)->&mut Self{
+        self.window_data_unit=None;
+        self
     }
 }

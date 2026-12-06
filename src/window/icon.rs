@@ -34,7 +34,7 @@ impl WindowIcons{
         }
     }
 
-    pub(super)fn get_titlebar_icon(&self)->Option<Icon>{////
+    pub(super)fn get_titlebar_icon(&self)->Option<Icon>{
         self.titlebar_icon.clone()
     }
 }
