@@ -2,10 +2,9 @@ use std::sync::RwLock;
 
 use winit::window::Fullscreen;
 
-use crate::window::FullscreenSetting;
-use crate::window::Id;
-use crate::window::TitlebarButtons;
-
+use super::fullscreen::*;
+use super::id::*;
+use super::titlebar_buttons::*;
 use super::visibility::*;
 use super::icon::*;
 use super::size::*;
