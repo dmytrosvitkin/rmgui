@@ -8,7 +8,7 @@ use super::visibility::*;
 use super::icon::*;
 use super::size::*;
 use super::position::*;
-use super::decorations::*;
+use super::decoration::*;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
 
@@ -17,76 +17,149 @@ pub struct Window{
     window_id:Id<u32>
 }
 
+#[derive(Clone)]
 struct WindowData{
     is_running:bool,
 
     title:Title,
     icons:WindowIcons,
 
-    sizes:WindowSize<u32>,
+    size:WindowSize<u32>,
     is_resizable:Size<bool>,
     position:Position<i32>,
 
-    decorations:Decorations,
+    decoration:DecorationSetting,
     titlebar_buttons:TitlebarButtons,
-    visibility:Visibility,
+    visibility:VisibilitySetting,
     fullscreen:FullscreenSetting
+}
+
+impl WindowData{
+    fn new(
+        is_running:bool,
+
+        title:Title,
+        icons:WindowIcons,
+
+        size:WindowSize<u32>,
+        is_resizable:Size<bool>,
+        position:Position<i32>,
+
+        decoration:DecorationSetting,
+        titlebar_buttons:TitlebarButtons,
+        visibility:VisibilitySetting,
+        fullscreen:FullscreenSetting
+    )
+    ->Self
+    {
+        Self{
+            is_running,
+
+            title,
+            icons,
+
+            size,
+            is_resizable,
+            position,
+
+            decoration,
+            titlebar_buttons,
+            visibility,
+            fullscreen
+        }
+    }
+
+    const fn is_running(&self)->bool{
+        self.is_running
+    }
+
+    const fn change_is_running(&mut self,is_running:bool)->&mut Self{
+        self.is_running=is_running;
+        self
+    }
+
+    const fn get_title_as_ref(&self)->&Title{
+        &self.title
+    }
+
+    fn get_title(&self)->Title{
+        self.title.clone()
+    }
+
+    fn set_title(&mut self,title:Title)->&mut Self{
+        self.title=title;
+        self
+    }
+
+    const fn get_icons_as_ref(&self)->&WindowIcons{
+        &self.icons
+    }
+
+    fn get_icons(&self)->WindowIcons{
+        self.icons.clone()
+    }
+
+    fn set_icons(&mut self,icons:WindowIcons)->&mut Self{
+        self.icons=icons;
+        self
+    }
 }
 
 impl Default for WindowData{
     fn default()->Self{
-        Self{
-            is_running:false,
+        Self::new(
+            false,
 
-            title:Title::from_str(
+            Title::from_str(
                 "New Application Window"
             ),
-            icons:WindowIcons::new(
+            WindowIcons::new(
                 None,
                 None
             ),
 
-            sizes:WindowSize::new(
+            WindowSize::new(
                 Size::new(800,600),
                 Size::new(0,0),
                 Size::new(u32::MAX,u32::MAX)
             ),
-            is_resizable:Size::new(
+            Size::new(
                 true,
                 true
             ),
-            position:Position::new(
+            Position::new(
                 0,
                 0
             ),
 
-            decorations:Decorations::new(true),
-            titlebar_buttons:TitlebarButtons::new(
+            DecorationSetting::new(true),
+            TitlebarButtons::new(
                 true,
                 true,
                 true
             ),
-            visibility:Visibility::new(
+            VisibilitySetting::new(
                 false,
                 false,
                 true,
                 true
             ),
-            fullscreen:FullscreenSetting::new(
+            FullscreenSetting::new(
                 false,
                 false,
                 FullscreenMode::None
             )
-        }
+        )
     }
 }
 
+#[derive(Clone)]
 struct WindowDataUnit{
     window_data_unit:Option<Box<WindowData>>
 }
 
 impl WindowDataUnit{
-    fn new(window_data_unit:Option<Box<WindowData>>)->Self{
+    const fn new(window_data_unit:Option<Box<WindowData>>)->Self{
         Self{
             window_data_unit
         }
@@ -111,7 +184,15 @@ impl WindowDataUnit{
         }
     }
 
-    fn get_window_data_unit(&mut self)->Option<Box<WindowData>>{
+    fn as_window_data_mut(&mut self)->Option<&mut WindowData>{
+        self.window_data_unit.as_deref_mut()
+    }
+
+    fn get_window_data_unit(&self)->Option<Box<WindowData>>{
+        self.window_data_unit.clone()
+    }
+
+    const fn take_window_data_unit(&mut self)->Option<Box<WindowData>>{
         self.window_data_unit.take()
     }
 
@@ -125,6 +206,11 @@ impl WindowDataUnit{
 
     fn delete(&mut self)->&mut Self{
         self.window_data_unit=None;
+        self
+    }
+
+    fn set_window_data_unit(&mut self,window_data_unit:Option<Box<WindowData>>)->&mut Self{
+        self.window_data_unit=window_data_unit;
         self
     }
 }

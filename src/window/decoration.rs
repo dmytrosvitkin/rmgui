@@ -1,9 +1,9 @@
 #[derive(Clone,Copy)]
-pub(super)struct Decorations{
+pub(super)struct DecorationSetting{
     is_decorated:bool
 }
 
-impl Decorations{
+impl DecorationSetting{
     pub(super)const fn new(is_decorated:bool)->Self{
         Self{
             is_decorated

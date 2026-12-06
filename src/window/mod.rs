@@ -13,8 +13,8 @@ mod position;
 mod icon;
     use icon::*;
 
-mod decorations;
-    use decorations::*;
+mod decoration;
+    use decoration::*;
 
 mod titlebar_buttons;
     use titlebar_buttons::*;
