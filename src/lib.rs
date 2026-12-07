@@ -2,8 +2,8 @@
 mod utils;
 use utils::*;
 
-mod window;
-use window::*;
+pub mod window;
+pub use window::*;
 
 mod render;
 use render::*;

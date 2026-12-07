@@ -1,4 +1,4 @@
-mod window;
+pub mod window;
     pub use window::*;
 
 mod id;
