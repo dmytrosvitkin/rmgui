@@ -52,39 +52,55 @@ impl Icon{
 }
 
 #[derive(Clone)]
-pub(super)struct WindowIcons{
+pub struct WindowIcons{
     titlebar_icon:Option<Icon>,
     taskbar_icon:Option<Icon>
 }
 
 impl WindowIcons{
-    pub(super)const fn new(titlebar_icon:Option<Icon>,taskbar_icon:Option<Icon>)->Self{
+    pub const fn new(titlebar_icon:Option<Icon>,taskbar_icon:Option<Icon>)->Self{
         Self{
             titlebar_icon,
             taskbar_icon
         }
     }
 
-    pub(super)fn get_titlebar_icon(&self)->Option<Icon>{
+    pub fn get_titlebar_icon(&self)->Option<Icon>{
         self.titlebar_icon.clone()
     }
 
-    pub(super)fn get_titlebar_icon_as_ref(&self)->&Option<Icon>{
+    pub fn get_titlebar_icon_as_ref(&self)->&Option<Icon>{
         &self.titlebar_icon
     }
 
-    pub(super)fn get_taskbar_icon(&self)->Option<Icon>{
+    pub fn get_taskbar_icon(&self)->Option<Icon>{
         self.taskbar_icon.clone()
     }
 
-    pub(super)fn get_taskbar_icon_as_ref(&self)->&Option<Icon>{
+    pub fn get_taskbar_icon_as_ref(&self)->&Option<Icon>{
         &self.taskbar_icon
     }
 
-    pub(super)fn get_all_icons(&self)->[Option<Icon>;2]{
+    pub fn get_all_icons(&self)->[Option<Icon>;2]{
         [
             self.get_titlebar_icon(),
             self.get_taskbar_icon()
         ]
+    }
+
+    pub fn set_titlebar_icon(&mut self,titlebar_icon:Option<Icon>)->&mut Self{
+        self.titlebar_icon=titlebar_icon;
+        self
+    }
+
+    pub fn set_taskbar_icon(&mut self,taskbar_icon:Option<Icon>)->&mut Self{
+        self.taskbar_icon=taskbar_icon;
+        self
+    }
+
+    pub fn set_all_icons(&mut self,titlebar_icon:Option<Icon>,taskbar_icon:Option<Icon>)->&mut Self{
+        self
+            .set_titlebar_icon(titlebar_icon)
+            .set_taskbar_icon(taskbar_icon)
     }
 }

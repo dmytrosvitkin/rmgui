@@ -218,9 +218,9 @@ impl Window{
         Ok(self)
     }
 
-    pub fn get_icons(&self)->WindowResult<(Option<IconSource>,Option<IconSource>)>{
+    pub fn get_titlebar_icon(&self)->WindowResult<Option<Icon>>{
         let window_index:usize=self.get_raw_window_id();
-        let(titlebar_icon,taskbar_icon);
+        let titlebar_icon:Option<Icon>;
         {
             let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
@@ -228,8 +228,111 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
-            (titlebar_icon,taskbar_icon)=match window_data_unit.as_window_data(){}
+            titlebar_icon=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.icons.get_titlebar_icon(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
         }
-        Ok((titlebar_icon,taskbar_icon))
+        Ok(titlebar_icon)
+    }
+
+    pub fn get_taskbar_icon(&self)->WindowResult<Option<Icon>>{
+        let window_index:usize=self.get_raw_window_id();
+        let titlebar_icon:Option<Icon>;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            titlebar_icon=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.icons.get_titlebar_icon(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(titlebar_icon)
+    }
+
+    pub fn get_window_icons(&self)->WindowResult<WindowIcons>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_icons:WindowIcons;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds {window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data(){
+                Some(window_data)=>window_icons=window_data.icons.clone(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_icons)
+    }
+
+    pub fn get_icons(&self)->WindowResult<[Option<Icon>;2]>{
+        let window_icons=match self.get_window_icons(){
+            Ok(window_icons)=>window_icons,
+            Err(window_error)=>return Err(window_error)
+        };
+        Ok(window_icons.get_all_icons())
+    }
+
+    pub fn set_titlebar_icon(&self,titlebar_icon:Option<Icon>)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.icons.set_titlebar_icon(titlebar_icon);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
+
+    pub fn set_taskbar_icon(&self,taskbar_icon:Option<Icon>)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.icons.set_taskbar_icon(taskbar_icon);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
+
+    pub fn set_window_icons(&self,window_icons:WindowIcons)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.icons=window_icons,
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
+
+    pub fn set_icons(&self,titlebar_icon:Option<Icon>,taskbar_icon:Option<Icon>)->WindowResult<&Self>{
+        let window_icons:WindowIcons=WindowIcons::new(titlebar_icon,taskbar_icon);
+        self.set_window_icons(window_icons)
     }
 }
