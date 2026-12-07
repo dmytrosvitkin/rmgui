@@ -149,7 +149,7 @@ pub struct Window{
 #[derive(Debug,Clone,Copy)]
 pub enum WindowError{
     DeletedWindow{window_id:usize},
-    UnexpectedOutOfBonds{window_index:usize,window_registry_len:usize}
+    UnexpectedOutOfBounds{window_index:usize,window_registry_len:usize}
 }
 
 pub type WindowResult<T>=Result<T,WindowError>;
@@ -188,7 +188,7 @@ impl Window{
             let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect("[!] WINDOW_REGISTRY POISONED");
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
-                return Err(WindowError::UnexpectedOutOfBonds{window_index:window_index,window_registry_len:window_registry_read_guard.len()})
+                return Err(WindowError::UnexpectedOutOfBounds{window_index:window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             title=match window_data_unit.as_window_data(){
@@ -206,7 +206,7 @@ impl Window{
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect("[!] WINDOW_REGISTRY POISONED");
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
-                return Err(WindowError::UnexpectedOutOfBonds{window_index:window_index,window_registry_len:window_registry_write_guard.len()})
+                return Err(WindowError::UnexpectedOutOfBounds{window_index:window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
