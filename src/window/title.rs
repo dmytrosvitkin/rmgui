@@ -14,12 +14,16 @@ impl Title{
         Self::new(title_str.into())
     }
 
+    pub(super)fn get_title(&self)->Box<str>{
+        self.title.clone()
+    }
+    
     pub(super)const fn as_str(&self)->&str{
         &*self.title
     }
 
-    pub(super)fn get_title(&self)->Box<str>{
-        self.title.clone()
+    pub(super)fn to_string(&self)->String{
+        self.get_title().into_string()
     }
 
     pub(super)fn set_title(&mut self,title:Box<str>)->&mut Self{

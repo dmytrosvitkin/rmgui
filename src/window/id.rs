@@ -1,4 +1,4 @@
-#[derive(Clone,Copy)]
+#[derive(Debug,Clone,Copy)]
 pub(super)struct Id<T:Copy>{
     id:T
 }

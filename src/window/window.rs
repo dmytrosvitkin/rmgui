@@ -1,4 +1,4 @@
-use std::sync::RwLock;
+use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
 use super::title::*;
 use super::fullscreen::*;
@@ -141,22 +141,79 @@ impl WindowDataUnit{
     }
 }
 
-#[derive(Clone,Copy)]
+#[derive(Debug,Clone,Copy)]
 pub struct Window{
-    window_id:Id<u32>
+    window_id:Id<usize>
+}
+
+#[derive(Debug,Clone,Copy)]
+pub enum WindowError{
+    DeletedWindow{window_id:usize},
+    UnexpectedOutOfBonds{window_index:usize,window_registry_len:usize}
+}
+
+pub type WindowResult<T>=Result<T,WindowError>;
+
+impl Window{
+    const fn get_window_id(&self)->Id<usize>{
+        self.window_id
+    }
+
+    const fn get_raw_window_id(&self)->usize{
+        self.get_window_id().get_id()
+    }
 }
 
 impl Window{
-    pub fn dafault()->Self{
+    pub fn new_default()->Self{
         let window_data:WindowData=WindowData::default();
         let window_data_unit:WindowDataUnit=WindowDataUnit::from_window_data(window_data);
 
-        let window_registry_len:u32=WINDOW_REGISTRY.read().iter().len()as u32;
-
-        /// HERE        
+        let window_registry_len:usize;
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect("[!] WINDOW_REGISTRY POISONED");
+            window_registry_len=window_registry_write_guard.len();
+            window_registry_write_guard.push(window_data_unit);
+        }
 
         Self{
-            window_id:Id::new(window_registry_len-1)
+            window_id:Id::new(window_registry_len)
         }
+    }
+
+    pub fn get_title(&self)->WindowResult<String>{
+        let window_index:usize=self.get_raw_window_id();
+        let title:Title;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect("[!] WINDOW_REGISTRY POISONED");
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBonds{window_index:window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            title=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.title.clone(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(title.to_string())
+    }
+
+    pub fn set_title(&self,title:&str)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        let title:Title=Title::from_str(title);
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect("[!] WINDOW_REGISTRY POISONED");
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBonds{window_index:window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.title=title,
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
     }
 }
