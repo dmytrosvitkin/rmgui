@@ -11,6 +11,7 @@ use super::position::*;
 use super::decoration::*;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
+const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
 
 #[derive(Clone)]
 struct WindowData{
@@ -171,7 +172,7 @@ impl Window{
 
         let window_registry_len:usize;
         {
-            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect("[!] WINDOW_REGISTRY POISONED");
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             window_registry_len=window_registry_write_guard.len();
             window_registry_write_guard.push(window_data_unit);
         }
@@ -185,7 +186,7 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let title:Title;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect("[!] WINDOW_REGISTRY POISONED");
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index:window_index,window_registry_len:window_registry_read_guard.len()})
@@ -203,7 +204,7 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let title:Title=Title::from_str(title);
         {
-            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect("[!] WINDOW_REGISTRY POISONED");
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index:window_index,window_registry_len:window_registry_write_guard.len()})
@@ -215,5 +216,20 @@ impl Window{
             }
         }
         Ok(self)
+    }
+
+    pub fn get_icons(&self)->WindowResult<(Option<IconSource>,Option<IconSource>)>{
+        let window_index:usize=self.get_raw_window_id();
+        let(titlebar_icon,taskbar_icon);
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            (titlebar_icon,taskbar_icon)=match window_data_unit.as_window_data(){}
+        }
+        Ok((titlebar_icon,taskbar_icon))
     }
 }

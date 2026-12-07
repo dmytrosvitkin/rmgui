@@ -10,7 +10,7 @@ impl Title{
         }
     }
 
-    pub(super) fn from_str(title_str:&str)->Self{
+    pub(super)fn from_str(title_str:&str)->Self{
         Self::new(title_str.into())
     }
 
@@ -31,8 +31,8 @@ impl Title{
         self
     }
 
-    pub(super)fn set_str_title(&mut self,title:&str)->&mut Self{
-        self.title=title.into();
+    pub(super)fn set_title_str(&mut self,title_str:&str)->&mut Self{
+        self.title=title_str.into();
         self
     }
 }

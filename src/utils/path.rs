@@ -1,25 +1,38 @@
 #[derive(Clone)]
-pub(crate)struct Path{
-    path:String
+pub struct Path{
+    path:Box<str>
 }
 
 impl Path{
-    pub(crate)const fn new(path:String)->Self{
+    pub const fn new(path:Box<str>)->Self{
         Self{
             path
         }
     }
 
-    pub(crate)const fn as_str(&self)->&str{
-        self.path.as_str()
+    pub fn from_str(path_str:&str)->Self{
+        Self::new(path_str.into())
     }
 
-    pub(crate)fn get_path(&self)->String{
+    pub fn get_path(&self)->Box<str>{
         self.path.clone()
     }
+    
+    pub const fn as_str(&self)->&str{
+        &*self.path
+    }
 
-    pub(crate)fn set_path(&mut self,path:String)->&mut Self{
+    pub fn to_string(&self)->String{
+        self.get_path().into_string()
+    }
+
+    pub fn set_path(&mut self,path:Box<str>)->&mut Self{
         self.path=path;
+        self
+    }
+
+    pub fn set_path_str(&mut self,path_str:&str)->&mut Self{
+        self.path=path_str.into();
         self
     }
 }
