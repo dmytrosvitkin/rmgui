@@ -74,6 +74,38 @@ impl Size<u32>{
             min_u32(self.get_height(),max_bound.get_height())
         )
     }
+
+    /*
+    const fn is_smaller_than(&self,another_size:Size<u32>)->bool{
+        return(
+            self.get_width()<another_size.get_width()&&
+            self.get_height()<another_size.get_height()
+        )
+    }
+    
+    const fn is_larger_than(&self,another_size:Size<u32>)->bool{
+        return(
+            self.get_width()>another_size.get_width()&&
+            self.get_height()>another_size.get_height()
+        )
+    }
+    */
+
+    const fn is_smaller_equal_than(&self,another_size:Size<u32>)->bool{
+        return(
+            self.get_width()<=another_size.get_width()&&
+            self.get_height()<=another_size.get_height()
+        )
+    }
+
+    /*
+    const fn is_larger_equal_than(&self,another_size:Size<u32>)->bool{
+        return(
+            self.get_width()>=another_size.get_width()&&
+            self.get_height()>=another_size.get_height()
+        )
+    }
+    */
 }
 
 #[derive(Clone,Copy)]
@@ -85,18 +117,31 @@ pub struct WindowSizes{
 
 impl WindowSizes{
     pub const fn new(size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->Self{
-        let rcl_size:Size<u32>=min_size;
-        let min_size:Size<u32>=min_size.max_bound(max_size);
-        let max_size:Size<u32>=max_size.min_bound(rcl_size);
-        //
-        let size:Size<u32>=size
-            .min_bound(min_size)
-            .max_bound(max_size);
-        ///
-        Self{
-            size,
-            min_size,
-            max_size
+        if min_size.is_smaller_equal_than(max_size){
+            return Self{
+                size:size
+                    .min_bound(min_size)
+                    .max_bound(max_size),
+                min_size,
+                max_size
+            }
+        }
+        else{
+            let min_size:Size<u32>=Size::new(
+                0,
+                0
+            );
+            let max_size:Size<u32>=Size::new(
+                u32::MAX,
+                u32::MAX
+            );
+            return Self{
+                size:size
+                    .min_bound(min_size)
+                    .max_bound(max_size),
+                min_size,
+                max_size
+            }
         }
     }
 
@@ -143,17 +188,19 @@ impl WindowSizes{
     }
 
     pub const fn set_all_sizes(&mut self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->&mut Self{
-        let rcl_size:Size<u32>=min_size;
-        let min_size:Size<u32>=min_size.max_bound(max_size);
-        let max_size:Size<u32>=max_size.min_bound(rcl_size);
-        //
-        let size:Size<u32>=size
-            .min_bound(min_size)
-            .max_bound(max_size);
-        //
-        self.size=size;
-        self.min_size=min_size;
-        self.max_size=max_size;
+        if min_size.is_smaller_equal_than(max_size){
+            self.min_size=min_size;
+            self.max_size=max_size;
+            //
+            self.size=size
+                .min_bound(min_size)
+                .max_bound(max_size);
+        }
+        else{
+            self.size=size
+                .min_bound(self.get_min_size())
+                .max_bound(self.get_max_size())
+        }
         self
     }
 }
