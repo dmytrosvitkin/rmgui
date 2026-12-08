@@ -1,4 +1,6 @@
-use crate::utils::min_max_u32::*;
+use crate::{utils::min_max_u32::*, window::position::Position};
+
+const HALF_U32:u32=u32::MAX/2;
 
 #[derive(Clone,Copy)]
 pub struct Size<T>{
@@ -47,28 +49,65 @@ impl<T:Copy>Size<T>{
 }
 
 impl Size<u32>{
-    const fn min_bound(&self,min_bound:Size<u32>)->Self{
+    pub const fn new_min()->Self{
+        Self::new(
+            u32::MIN,
+            u32::MIN
+        )
+    }
+
+    pub const fn new_max()->Self{
+        Self::new(
+            u32::MAX,
+            u32::MAX
+        )
+    }
+
+    pub const fn is_min(&self)->Size<bool>{
+        Size::new(
+            self.get_width()==0,
+            self.get_height()==0
+        )
+    }
+
+    #[cfg(feature="half_max_size")]
+    pub const fn is_max(&self)->Size<bool>{
+        Size::new(
+            self.get_width()>HALF_U32,
+            self.get_height()>HALF_U32
+        )
+    }
+
+    #[cfg(not(feature="half_max_size"))]
+    pub const fn is_max(&self)->Size<bool>{
+        Size::new(
+            self.get_width()==u32::MAX,
+            self.get_height()==u32::MAX
+        )
+    }
+
+    pub const fn min_bound(&self,min_bound:Size<u32>)->Self{
         Self::new(
             max_u32(self.get_width(),min_bound.get_width()),
             max_u32(self.get_height(),min_bound.get_height())
         )
     }
 
-    const fn max_bound(&self,max_bound:Size<u32>)->Self{
+    pub const fn max_bound(&self,max_bound:Size<u32>)->Self{
         Self::new(
             min_u32(self.get_width(),max_bound.get_width()),
             min_u32(self.get_height(),max_bound.get_height())
         )
     }
 
-    const fn min_bound_mut(&mut self,min_bound:Size<u32>)->&mut Self{
+    pub const fn min_bound_mut(&mut self,min_bound:Size<u32>)->&mut Self{
         self.set_width_height(
             max_u32(self.get_width(),min_bound.get_width()),
             max_u32(self.get_height(),min_bound.get_height())
         )
     }
 
-    const fn max_bound_mut(&mut self,max_bound:Size<u32>)->&mut Self{
+    pub const fn max_bound_mut(&mut self,max_bound:Size<u32>)->&mut Self{
         self.set_width_height(
             min_u32(self.get_width(),max_bound.get_width()),
             min_u32(self.get_height(),max_bound.get_height())
@@ -92,10 +131,8 @@ impl Size<u32>{
     */
 
     const fn is_smaller_equal_than(&self,another_size:Size<u32>)->bool{
-        return(
-            self.get_width()<=another_size.get_width()&&
-            self.get_height()<=another_size.get_height()
-        )
+        self.get_width()<=another_size.get_width()&&
+        self.get_height()<=another_size.get_height()
     }
 
     /*
@@ -109,13 +146,13 @@ impl Size<u32>{
 }
 
 #[derive(Clone,Copy)]
-pub struct WindowSizes{
+pub struct WindowSize{
     size:Size<u32>,
     min_size:Size<u32>,
     max_size:Size<u32>
 }
 
-impl WindowSizes{
+impl WindowSize{
     pub const fn new(size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->Self{
         if min_size.is_smaller_equal_than(max_size){
             return Self{

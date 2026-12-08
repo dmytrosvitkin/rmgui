@@ -1,45 +1,67 @@
-#[derive(Clone)]
-pub(super)struct Position<T>{
+#[derive(Clone,Copy)]
+pub struct Position<T>{
     x:T,
     y:T
 }
 
 impl<T:Copy>Position<T>{
-    pub(super)const fn new(x:T,y:T)->Self{
+    pub const fn new(x:T,y:T)->Self{
         Self{
             x,
             y
         }        
     }
 
-    pub(super)const fn get_x(&self)->T{
+    pub const fn get_x(&self)->T{
         self.x
     }
 
-    pub(super)const fn get_y(&self)->T{
+    pub const fn get_y(&self)->T{
         self.x
     }
 
-    pub(super)const fn get_x_y(&self)->[T;2]{
+    pub const fn get_x_y(&self)->[T;2]{
         [
             self.get_x(),
             self.get_y()
         ]
     }
 
-    pub(super)const fn set_x(&mut self,x:T)->&mut Self{
+    pub const fn set_x(&mut self,x:T)->&mut Self{
         self.x=x;
         self
     }
 
-    pub(super)const fn set_y(&mut self,y:T)->&mut Self{
+    pub const fn set_y(&mut self,y:T)->&mut Self{
         self.y=y;
         self
     }
 
-    pub(super)const fn set_x_y(&mut self,x:T,y:T)->&mut Self{
+    pub const fn set_x_y(&mut self,x:T,y:T)->&mut Self{
         self
             .set_x(x)
             .set_y(y)
+    }
+}
+
+#[derive(Clone,Copy)]
+pub struct WindowPosition{
+    position:Position<i32>
+}
+
+impl WindowPosition{
+    pub const fn new(position:Position<i32>)->Self{
+        Self{
+            position
+        }
+    }
+
+    pub const fn get_position(&self)->Position<i32>{
+        self.position
+    }
+
+    pub const fn set_position(&mut self,position:Position<i32>)->&mut Self{
+        self.position=position;
+        self
     }
 }

@@ -20,9 +20,9 @@ struct WindowData{
     title:Title,
     icons:WindowIcons,
 
-    size:WindowSizes,
+    size:WindowSize,
     is_resizable:Size<bool>,
-    position:Position<i32>,
+    position:WindowPosition,
 
     decoration:DecorationSetting,
     titlebar_buttons:TitlebarButtons,
@@ -43,18 +43,28 @@ impl Default for WindowData{
                 None
             ),
 
-            size:WindowSizes::new(
-                Size::new(800,600),
-                Size::new(0,0),
-                Size::new(u32::MAX,u32::MAX)
+            size:WindowSize::new(
+                Size::new(
+                    800,
+                    600
+                ),
+                Size::new(
+                    0,
+                    0
+                ),
+                Size::new(
+                    u32::MAX,
+                    u32::MAX)
             ),
             is_resizable:Size::new(
                 true,
                 true
             ),
-            position:Position::new(
-                0,
-                0
+            position:WindowPosition::new(
+                Position::new(
+                    800,
+                    600
+                )
             ),
 
             decoration:DecorationSetting::new(
@@ -390,9 +400,9 @@ impl Window{
         Ok(max_size)
     }
 
-    pub fn get_window_sizes(&self)->WindowResult<WindowSizes>{
+    pub fn get_window_size(&self)->WindowResult<WindowSize>{
         let window_index:usize=self.get_raw_window_id();
-        let window_sizes:WindowSizes;
+        let window_size:WindowSize;
         {
             let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
@@ -400,18 +410,18 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
-            window_sizes=match window_data_unit.as_window_data(){
+            window_size=match window_data_unit.as_window_data(){
                 Some(window_data)=>window_data.size,
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
-        Ok(window_sizes)
+        Ok(window_size)
     }
 
     pub fn get_sizes(&self)->WindowResult<[[u32;2];3]>{
-        match self.get_window_sizes(){
-            Ok(window_sizes)=>return Ok(
-                window_sizes.get_all_sizes().map(|size:Size<u32>|size.get_width_height())
+        match self.get_window_size(){
+            Ok(window_size)=>return Ok(
+                window_size.get_all_sizes().map(|size:Size<u32>|size.get_width_height())
             ),
             Err(window_error)=>return Err(window_error)
         }
@@ -468,7 +478,7 @@ impl Window{
         Ok(self)
     }
 
-    pub fn set_window_sizes(&self,window_sizes:WindowSizes)->WindowResult<&Self>{
+    pub fn set_window_size(&self,window_size:WindowSize)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
@@ -478,7 +488,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.size=window_sizes,
+                Some(window_data)=>window_data.size=window_size,
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -487,12 +497,12 @@ impl Window{
 
     pub fn set_sizes(&self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
-        let window_sizes:WindowSizes=WindowSizes::new(
+        let window_size:WindowSize=WindowSize::new(
             size,
             min_size,
             max_size
         );
-        self.set_window_sizes(window_sizes)
+        self.set_window_size(window_size)
     }
 
     pub fn is_resizable(&self)->WindowResult<Size<bool>>{
