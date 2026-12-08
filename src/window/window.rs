@@ -20,7 +20,7 @@ struct WindowData{
     title:Title,
     icons:WindowIcons,
 
-    size:WindowSizes<u32>,
+    size:WindowSizes,
     is_resizable:Size<bool>,
     position:Position<i32>,
 
@@ -390,9 +390,9 @@ impl Window{
         Ok(max_size)
     }
 
-    pub fn get_window_sizes(&self)->WindowResult<WindowSizes<u32>>{
+    pub fn get_window_sizes(&self)->WindowResult<WindowSizes>{
         let window_index:usize=self.get_raw_window_id();
-        let window_sizes:WindowSizes<u32>;
+        let window_sizes:WindowSizes;
         {
             let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
@@ -468,7 +468,7 @@ impl Window{
         Ok(self)
     }
 
-    pub fn set_window_sizes(&self,window_sizes:WindowSizes<u32>)->WindowResult<&Self>{
+    pub fn set_window_sizes(&self,window_sizes:WindowSizes)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
@@ -487,7 +487,7 @@ impl Window{
 
     pub fn set_sizes(&self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
-        let window_sizes:WindowSizes<u32>=WindowSizes::new(
+        let window_sizes:WindowSizes=WindowSizes::new(
             size,
             min_size,
             max_size
