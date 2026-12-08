@@ -114,35 +114,60 @@ impl Size<u32>{
         )
     }
 
-    /*
-    const fn is_smaller_than(&self,another_size:Size<u32>)->bool{
-        return(
-            self.get_width()<another_size.get_width()&&
+    pub const fn is_smaller_than(&self,another_size:Size<u32>)->Size<bool>{
+        Size::new(
+            self.get_width()<another_size.get_width(),
             self.get_height()<another_size.get_height()
         )
     }
     
-    const fn is_larger_than(&self,another_size:Size<u32>)->bool{
-        return(
-            self.get_width()>another_size.get_width()&&
+    pub const fn is_larger_than(&self,another_size:Size<u32>)->Size<bool>{
+        Size::new(
+            self.get_width()>another_size.get_width(),
             self.get_height()>another_size.get_height()
         )
     }
-    */
 
-    const fn is_smaller_equal_than(&self,another_size:Size<u32>)->bool{
-        self.get_width()<=another_size.get_width()&&
-        self.get_height()<=another_size.get_height()
+    pub const fn is_smaller_equal_than(&self,another_size:Size<u32>)->Size<bool>{
+        Size::new(
+            self.get_width()<=another_size.get_width(),
+            self.get_height()<=another_size.get_height()
+        )
     }
 
-    /*
-    const fn is_larger_equal_than(&self,another_size:Size<u32>)->bool{
-        return(
-            self.get_width()>=another_size.get_width()&&
+    pub const fn is_larger_equal_than(&self,another_size:Size<u32>)->Size<bool>{
+        Size::new(
+            self.get_width()>=another_size.get_width(),
             self.get_height()>=another_size.get_height()
         )
     }
-    */
+
+    pub const fn is_equal_to(&self,another_size:Size<u32>)->Size<bool>{
+        Size::new(
+            self.get_width()==another_size.get_width(),
+            self.get_height()==another_size.get_width()
+        )
+    }
+}
+
+impl Size<bool>{
+    pub const fn are_all_true(&self)->bool{
+        self.get_width()&&
+        self.get_height()
+    }
+
+    pub const fn is_any_true(&self)->bool{
+        self.get_width()||
+        self.get_height()
+    }
+
+    pub const fn are_all_false(&self)->bool{
+        !self.is_any_true()
+    }
+
+    pub const fn is_any_false(&self)->bool{
+        !self.are_all_true()
+    }
 }
 
 #[derive(Clone,Copy)]
@@ -154,7 +179,7 @@ pub struct WindowSize{
 
 impl WindowSize{
     pub const fn new(size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->Self{
-        if min_size.is_smaller_equal_than(max_size){
+        if min_size.is_smaller_equal_than(max_size).are_all_true(){
             return Self{
                 size:size
                     .min_bound(min_size)
@@ -225,7 +250,7 @@ impl WindowSize{
     }
 
     pub const fn set_all_sizes(&mut self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->&mut Self{
-        if min_size.is_smaller_equal_than(max_size){
+        if min_size.is_smaller_equal_than(max_size).are_all_true(){
             self.min_size=min_size;
             self.max_size=max_size;
             //
