@@ -1,3 +1,5 @@
+use crate::utils::min_max_u32::*;
+
 #[derive(Clone,Copy)]
 pub struct Size<T>{
     width:T,
@@ -44,18 +46,32 @@ impl<T:Copy>Size<T>{
     }
 }
 
-impl <T:Copy+Ord>Size<T>{
-    fn min_bound(&mut self,min_bound:Size<T>)->&mut Self{
-        self.set_width_height(
-            self.get_width().max(min_bound.get_width()),
-            self.get_height().max(min_bound.get_height())
+impl Size<u32>{
+    const fn min_bound(&self,min_bound:Size<u32>)->Self{
+        Self::new(
+            max_u32(self.get_width(),min_bound.get_width()),
+            max_u32(self.get_height(),min_bound.get_height())
         )
     }
 
-    fn max_bound(&mut self,max_bound:Size<T>)->&mut Self{
+    const fn max_bound(&self,max_bound:Size<u32>)->Self{
+        Self::new(
+            min_u32(self.get_width(),max_bound.get_width()),
+            min_u32(self.get_height(),max_bound.get_height())
+        )
+    }
+
+    const fn min_bound_mut(&mut self,min_bound:Size<u32>)->&mut Self{
         self.set_width_height(
-            self.get_width().min(max_bound.get_width()),
-            self.get_height().min(max_bound.get_height())
+            max_u32(self.get_width(),min_bound.get_width()),
+            max_u32(self.get_height(),min_bound.get_height())
+        )
+    }
+
+    const fn max_bound_mut(&mut self,max_bound:Size<u32>)->&mut Self{
+        self.set_width_height(
+            min_u32(self.get_width(),max_bound.get_width()),
+            min_u32(self.get_height(),max_bound.get_height())
         )
     }
 }
@@ -69,6 +85,14 @@ pub struct WindowSizes{
 
 impl WindowSizes{
     pub const fn new(size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->Self{
+        let rcl_size:Size<u32>=min_size;
+        let min_size:Size<u32>=min_size.max_bound(max_size);
+        let max_size:Size<u32>=max_size.min_bound(rcl_size);
+        //
+        let size:Size<u32>=size
+            .min_bound(min_size)
+            .max_bound(max_size);
+        ///
         Self{
             size,
             min_size,
@@ -97,24 +121,39 @@ impl WindowSizes{
     }
 
     pub const fn set_size(&mut self,size:Size<u32>)->&mut Self{
+        let size:Size<u32>=size
+            .min_bound(self.get_min_size())
+            .max_bound(self.get_max_size());
         self.size=size;
         self
     }
 
     pub const fn set_min_size(&mut self,min_size:Size<u32>)->&mut Self{
         self.min_size=min_size;
+        self.max_size.min_bound_mut(min_size);
+        self.size.min_bound_mut(min_size);
         self
     }
 
     pub const fn set_max_size(&mut self,max_size:Size<u32>)->&mut Self{
         self.max_size=max_size;
+        self.min_size.max_bound_mut(max_size);
+        self.size.max_bound_mut(max_size);
         self
     }
 
     pub const fn set_all_sizes(&mut self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->&mut Self{
+        let rcl_size:Size<u32>=min_size;
+        let min_size:Size<u32>=min_size.max_bound(max_size);
+        let max_size:Size<u32>=max_size.min_bound(rcl_size);
+        //
+        let size:Size<u32>=size
+            .min_bound(min_size)
+            .max_bound(max_size);
+        //
+        self.size=size;
+        self.min_size=min_size;
+        self.max_size=max_size;
         self
-            .set_size(size)
-            .set_min_size(min_size)
-            .set_max_size(max_size)
     }
 }
