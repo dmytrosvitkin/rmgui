@@ -287,14 +287,6 @@ impl Window{
         Ok(window_icons)
     }
 
-    pub fn get_icons(&self)->WindowResult<[Option<Icon>;2]>{
-        let window_icons:WindowIcons=match self.get_window_icons(){
-            Ok(window_icons)=>window_icons,
-            Err(window_error)=>return Err(window_error)
-        };
-        Ok(window_icons.get_all_icons())
-    }
-
     pub fn set_titlebar_icon(&self,titlebar_icon:Option<Icon>)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
@@ -421,15 +413,6 @@ impl Window{
             }
         }
         Ok(window_size)
-    }
-
-    pub fn get_sizes(&self)->WindowResult<[[u32;2];3]>{
-        match self.get_window_size(){
-            Ok(window_size)=>return Ok(
-                window_size.get_all_sizes().map(|size:Size<u32>|size.get_width_height())
-            ),
-            Err(window_error)=>return Err(window_error)
-        }
     }
 
     pub fn set_size(&self,size:Size<u32>)->WindowResult<&Self>{

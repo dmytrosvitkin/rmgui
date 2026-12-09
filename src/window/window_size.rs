@@ -56,14 +56,6 @@ impl WindowSize{
         self.is_resizable
     }
 
-    pub const fn get_all_sizes(&self)->[Size<u32>;3]{
-        [
-            self.get_size(),
-            self.get_min_size(),
-            self.get_max_size()
-        ]
-    }
-
     pub const fn set_size(&mut self,size:Size<u32>)->&mut Self{
         let size:Size<u32>=size
             .min_bound(self.get_min_size())

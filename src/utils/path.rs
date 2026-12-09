@@ -17,9 +17,21 @@ impl Path{
     pub fn get_path(&self)->Box<str>{
         self.path.clone()
     }
+
+    pub const fn as_boxed_str(&self)->&Box<str>{
+        &self.path
+    }
+
+    pub const fn as_boxed_str_mut(&mut self)->&mut Box<str>{
+        &mut self.path
+    }
     
     pub const fn as_str(&self)->&str{
-        &*self.path
+        &self.path
+    }
+
+    pub const fn as_str_mut(&mut self)->&mut str{
+        &mut self.path
     }
 
     pub fn to_string(&self)->String{

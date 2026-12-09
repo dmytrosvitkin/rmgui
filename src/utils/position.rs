@@ -20,11 +20,20 @@ impl<T:Copy>Position<T>{
         self.x
     }
 
-    pub const fn get_x_y(&self)->[T;2]{
-        [
-            self.get_x(),
-            self.get_y()
-        ]
+    pub const fn as_x(&self)->&T{
+        &self.x
+    }
+
+    pub const fn as_x_mut(&mut self)->&mut T{
+        &mut self.x
+    }
+
+    pub const fn as_y(&self)->&T{
+        &self.y
+    }
+
+    pub const fn as_y_mut(&mut self)->&mut T{
+        &mut self.y
     }
 
     pub const fn set_x(&mut self,x:T)->&mut Self{

@@ -19,7 +19,11 @@ impl Title{
     }
     
     pub(super)const fn as_str(&self)->&str{
-        &*self.title
+        &self.title
+    }
+
+    pub const fn as_str_mut(&mut self)->&mut str{
+        &mut self.title
     }
 
     pub(super)fn to_string(&self)->String{

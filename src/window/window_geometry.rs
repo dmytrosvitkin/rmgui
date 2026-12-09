@@ -23,6 +23,14 @@ impl WindowGeometry{
         self.window_position
     }
 
+    pub const fn as_window_size(&self)->&WindowSize{
+        &self.window_size
+    }
+
+    pub const fn as_window_position(&self)->&WindowSize{
+        &self.window_size
+    }
+
     pub const fn as_window_size_mut(&mut self)->&mut WindowSize{
         &mut self.window_size
     }

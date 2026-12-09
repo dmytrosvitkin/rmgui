@@ -25,11 +25,20 @@ impl<T:Copy>Size<T>{
         self.height
     }
 
-    pub const fn get_width_height(&self)->[T;2]{
-        [
-            self.get_width(),
-            self.get_height()
-        ]
+    pub const fn as_width(&self)->&T{
+        &self.width
+    }
+
+    pub const fn as_width_mut(&mut self)->&mut T{
+        &mut self.width
+    }
+
+    pub const fn as_height(&self)->&T{
+        &self.height
+    }
+
+    pub const fn as_height_mut(&mut self)->&mut T{
+        &mut self.height
     }
 
     pub const fn set_width(&mut self,width:T)->&mut Self{
