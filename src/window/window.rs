@@ -1,6 +1,7 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
 use crate::Size;
+use crate::WindowGeometry;
 use crate::utils::position::Position;
 
 use super::title::*;
@@ -21,10 +22,9 @@ struct WindowData{
     is_running:bool,
 
     title:Title,
-    icons:WindowIcons,
+    window_icons:WindowIcons,
 
-    size:WindowSize,
-    position:WindowPosition,
+    window_geometry:WindowGeometry,
 
     decoration:DecorationSetting,
     titlebar_buttons:TitlebarButtons,
@@ -40,33 +40,35 @@ impl Default for WindowData{
             title:Title::from_str(
                 "New Application Window"
             ),
-            icons:WindowIcons::new(
+            window_icons:WindowIcons::new(
                 None,
                 None
             ),
 
-            size:WindowSize::new(
-                Size::new(
-                    800,
-                    600
+            window_geometry:WindowGeometry::new(
+                WindowSize::new(
+                    Size::new(
+                        800,
+                        600
+                    ),
+                    Size::new(
+                        0,
+                        0
+                    ),
+                    Size::new(
+                        u32::MAX,
+                        u32::MAX
+                    ),
+                    Size::new(
+                        true,
+                        true
+                    )
                 ),
-                Size::new(
-                    0,
-                    0
-                ),
-                Size::new(
-                    u32::MAX,
-                    u32::MAX
-                ),
-                Size::new(
-                    true,
-                    true
-                )
-            ),
-            position:WindowPosition::new(
-                Position::new(
-                    800,
-                    600
+                WindowPosition::new(
+                    Position::new(
+                        0,
+                        0
+                    )
                 )
             ),
 
@@ -242,7 +244,7 @@ impl Window{
             };
             //
             titlebar_icon=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.icons.get_titlebar_icon(),
+                Some(window_data)=>window_data.window_icons.get_titlebar_icon(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -260,7 +262,7 @@ impl Window{
             };
             //
             titlebar_icon=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.icons.get_titlebar_icon(),
+                Some(window_data)=>window_data.window_icons.get_titlebar_icon(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -278,7 +280,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data(){
-                Some(window_data)=>window_icons=window_data.icons.clone(),
+                Some(window_data)=>window_icons=window_data.window_icons.clone(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -303,7 +305,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.icons.set_titlebar_icon(titlebar_icon);},
+                Some(window_data)=>{window_data.window_icons.set_titlebar_icon(titlebar_icon);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -320,7 +322,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.icons.set_taskbar_icon(taskbar_icon);},
+                Some(window_data)=>{window_data.window_icons.set_taskbar_icon(taskbar_icon);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -337,7 +339,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.icons=window_icons,
+                Some(window_data)=>window_data.window_icons=window_icons,
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -360,7 +362,7 @@ impl Window{
             };
             //
             size=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.size.get_size(),
+                Some(window_data)=>window_data.window_geometry.get_window_size().get_size(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -378,7 +380,7 @@ impl Window{
             };
             //
             min_size=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.size.get_min_size(),
+                Some(window_data)=>window_data.window_geometry.get_window_size().get_min_size(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -396,7 +398,7 @@ impl Window{
             };
             //
             max_size=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.size.get_max_size(),
+                Some(window_data)=>window_data.window_geometry.get_window_size().get_max_size(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -414,7 +416,7 @@ impl Window{
             };
             //
             window_size=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.size,
+                Some(window_data)=>window_data.window_geometry.get_window_size(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -440,7 +442,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.size.set_size(size),
+                Some(window_data)=>window_data.window_geometry.as_window_size_mut().set_size(size),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -457,7 +459,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.size.set_min_size(min_size),
+                Some(window_data)=>window_data.window_geometry.as_window_size_mut().set_min_size(min_size),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -474,7 +476,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.size.set_max_size(max_size),
+                Some(window_data)=>window_data.window_geometry.as_window_size_mut().set_max_size(max_size),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -491,7 +493,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.size=window_size,
+                Some(window_data)=>window_data.window_geometry.set_window_size(window_size),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -508,7 +510,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.size.set_all_sizes(size,min_size,max_size);},
+                Some(window_data)=>{window_data.window_geometry.as_window_size_mut().set_all_sizes(size,min_size,max_size);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -526,7 +528,7 @@ impl Window{
             };
             //
             is_resizable=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.size.is_resizable(),
+                Some(window_data)=>window_data.window_geometry.get_window_size().is_resizable(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -543,7 +545,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.size.change_is_resizable(is_resizable);},
+                Some(window_data)=>{window_data.window_geometry.as_window_size_mut().change_is_resizable(is_resizable);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -561,7 +563,7 @@ impl Window{
             };
             //
             position=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.position.get_position(),
+                Some(window_data)=>window_data.window_geometry.get_window_position().get_position(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -579,7 +581,7 @@ impl Window{
             };
             //
             window_position=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.position,
+                Some(window_data)=>window_data.window_geometry.get_window_position(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -596,7 +598,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.position.set_position(position);},
+                Some(window_data)=>{window_data.window_geometry.as_window_position_mut().set_position(position);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -613,7 +615,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.position=window_position,
+                Some(window_data)=>{window_data.window_geometry.set_window_position(window_position);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
