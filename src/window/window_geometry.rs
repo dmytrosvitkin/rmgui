@@ -27,4 +27,16 @@ impl WindowGeometry{
         self.window_size=window_size;
         self
     }
+
+
+    pub const fn set_window_position(&mut self,window_position:WindowPosition)->&mut Self{
+        self.window_position=window_position;
+        self
+    }
+
+    pub const fn set_all(&mut self,window_size:WindowSize,window_position:WindowPosition)->&mut Self{
+        self
+            .set_window_size(window_size)
+            .set_window_position(window_position)
+    }
 }
