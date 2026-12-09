@@ -1,0 +1,30 @@
+use super::WindowPosition;
+use super::WindowSize;
+
+#[derive(Clone,Copy)]
+pub struct WindowGeometry{
+    window_size:WindowSize,
+    window_position:WindowPosition
+}
+
+impl WindowGeometry{
+    pub const fn new(window_size:WindowSize,window_position:WindowPosition)->Self{
+        Self{
+            window_size,
+            window_position
+        }
+    }
+
+    pub const fn get_window_size(&self)->WindowSize{
+        self.window_size
+    }
+
+    pub const fn get_window_position(&self)->WindowPosition{
+        self.window_position
+    }
+
+    pub const fn set_window_size(&mut self,window_size:WindowSize)->&mut Self{
+        self.window_size=window_size;
+        self
+    }
+}
