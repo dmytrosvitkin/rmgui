@@ -1,6 +1,6 @@
 #[derive(Clone)]
-pub(super)struct Title{
-    title:Box<str>
+pub(super)struct WindowTitle{
+        title:Box<str>
 }
 
 impl Title{
@@ -18,6 +18,8 @@ impl Title{
         self.title.clone()
     }
     
+    pub const fn as_title(){}
+
     pub(super)const fn as_str(&self)->&str{
         &self.title
     }
