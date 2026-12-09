@@ -1,8 +1,14 @@
-pub(crate)mod bytes;
-use bytes::*;
+pub mod bytes;
+pub use bytes::*;
 
-pub(crate)mod path;
-use path::*;
+pub mod path;
+pub use path::*;
 
 pub(crate)mod min_max_u32;
 use min_max_u32::*;
+
+pub mod position;
+pub use position::*;
+
+pub mod size;
+pub use size::*;

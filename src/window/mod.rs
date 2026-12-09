@@ -4,26 +4,26 @@ pub mod window;
 mod id;
     use id::*;
 
-mod size;
-    use size::*;
+pub mod window_size;
+    pub use window_size::*;
 
-mod position;
-    use position::*;
+pub mod window_position;
+    pub use window_position::*;
 
-mod icon;
-    use icon::*;
+pub mod icon;
+    pub use icon::*;
 
-mod decoration;
-    use decoration::*;
+pub mod decoration;
+    pub use decoration::*;
 
-mod titlebar_buttons;
-    use titlebar_buttons::*;
+pub mod titlebar_buttons;
+    pub use titlebar_buttons::*;
 
-mod visibility;
-    use visibility::*;
+pub mod visibility;
+    pub use visibility::*;
 
-mod fullscreen;
-    use fullscreen::*;
+pub mod fullscreen;
+    pub use fullscreen::*;
 
-mod title;
-    use title::*;
+pub mod title;
+    pub use title::*;

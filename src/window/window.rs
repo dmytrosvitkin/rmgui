@@ -1,13 +1,16 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
+use crate::Size;
+use crate::utils::position::Position;
+
 use super::title::*;
 use super::fullscreen::*;
 use super::id::*;
 use super::titlebar_buttons::*;
 use super::visibility::*;
 use super::icon::*;
-use super::size::*;
-use super::position::*;
+use super::window_size::*;
+use super::window_position::*;
 use super::decoration::*;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
@@ -21,7 +24,6 @@ struct WindowData{
     icons:WindowIcons,
 
     size:WindowSize,
-    is_resizable:Size<bool>,
     position:WindowPosition,
 
     decoration:DecorationSetting,
@@ -54,11 +56,12 @@ impl Default for WindowData{
                 ),
                 Size::new(
                     u32::MAX,
-                    u32::MAX)
-            ),
-            is_resizable:Size::new(
-                true,
-                true
+                    u32::MAX
+                ),
+                Size::new(
+                    true,
+                    true
+                )
             ),
             position:WindowPosition::new(
                 Position::new(
@@ -497,12 +500,19 @@ impl Window{
 
     pub fn set_sizes(&self,size:Size<u32>,min_size:Size<u32>,max_size:Size<u32>)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
-        let window_size:WindowSize=WindowSize::new(
-            size,
-            min_size,
-            max_size
-        );
-        self.set_window_size(window_size)
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.size.set_all_sizes(size,min_size,max_size);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
     }
 
     pub fn is_resizable(&self)->WindowResult<Size<bool>>{
@@ -516,7 +526,7 @@ impl Window{
             };
             //
             is_resizable=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.is_resizable,
+                Some(window_data)=>window_data.size.is_resizable(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             };
         }
@@ -533,7 +543,7 @@ impl Window{
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.is_resizable=is_resizable,
+                Some(window_data)=>{window_data.size.change_is_resizable(is_resizable);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }

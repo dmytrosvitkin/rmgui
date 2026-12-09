@@ -1,6 +1,6 @@
 #![allow(unused)]
-mod utils;
-use utils::*;
+pub mod utils;
+pub use utils::*;
 
 pub mod window;
 pub use window::*;
