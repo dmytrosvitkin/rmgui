@@ -90,7 +90,7 @@ impl WindowTitlebarButtons{
         &self.close_button
     }
 
-    pub const fn as_minimize_button_mut(&self)->&mut bool{
+    pub const fn as_minimize_button_mut(&mut self)->&mut bool{
         &mut self.minimize_button
     }
 
@@ -124,7 +124,7 @@ impl WindowTitlebarButtons{
         self
     }
 
-    pub const fn set_minimize_button(&mut self,close_button:bool)->&mut Self{
+    pub const fn set_close_button(&mut self,close_button:bool)->&mut Self{
         self.close_button=close_button;
         self
     }

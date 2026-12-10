@@ -36,7 +36,7 @@ impl WindowConfig{
         }
     }
 
-    pub const fn new_default()->Self{
+    pub fn new_default()->Self{
         Self::new(
             WindowTitle::from_str("New Application Window"),
             WindowIcons::new(
@@ -61,6 +61,12 @@ impl WindowConfig{
                 false,
                 true,
                 true
+            ),
+            WindowDecorationSetting::new_default(),
+            WindowFullscreenSetting::new(
+                false,
+                false,
+                super::WindowFullscreenMode::None
             )
         )
     }

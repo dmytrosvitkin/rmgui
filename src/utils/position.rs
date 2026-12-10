@@ -4,7 +4,7 @@ pub struct Position<T>{
     prime_y:T
 }
 
-impl<T:Copprime_y>Position<T>{
+impl<T:Copy>Position<T>{
     pub const fn new(prime_x:T,prime_y:T)->Self{
         Self{
             prime_x,
