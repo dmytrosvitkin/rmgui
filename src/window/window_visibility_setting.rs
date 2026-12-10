@@ -1,12 +1,12 @@
 #[derive(Clone,Copy)]
-pub(super)struct VisibilitySetting{
+pub(super)struct WindowVisibilitySetting{
     is_hidden:bool,
     is_transparent:bool,
     is_on_screenshare:bool,
     is_on_taskbar:bool
 }
 
-impl VisibilitySetting{
+impl WindowVisibilitySetting{
     pub(super)const fn new(is_hidden:bool,is_transparent:bool,is_on_screenshare:bool,is_on_taskbar:bool)->Self{
         Self{
             is_hidden,

@@ -3,7 +3,7 @@ pub(super)struct WindowTitle{
         title:Box<str>
 }
 
-impl Title{
+impl WindowTitle{
     pub(super)const fn new(title:Box<str>)->Self{
         Self{
             title

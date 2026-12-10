@@ -1,54 +1,48 @@
 #[derive(Clone,Copy)]
 pub struct Position<T>{
-    x:T,
-    y:T
+    prime_x:T,
+    prime_y:T
 }
 
-impl<T:Copy>Position<T>{
-    pub const fn new(x:T,y:T)->Self{
+impl<T:Copprime_y>Position<T>{
+    pub const fn new(prime_x:T,prime_y:T)->Self{
         Self{
-            x,
-            y
+            prime_x,
+            prime_y
         }        
     }
 
-    pub const fn get_x(&self)->T{
-        self.x
+    pub const fn as_prime_x(&self)->&T{
+        &self.prime_x
     }
 
-    pub const fn get_y(&self)->T{
-        self.x
+    pub const fn as_prime_y(&self)->&T{
+        &self.prime_y
     }
 
-    pub const fn as_x(&self)->&T{
-        &self.x
+    pub const fn as_prime_x_mut(&mut self)->&mut T{
+        &mut self.prime_x
     }
 
-    pub const fn as_x_mut(&mut self)->&mut T{
-        &mut self.x
+    pub const fn as_prime_y_mut(&mut self)->&mut T{
+        &mut self.prime_y
     }
 
-    pub const fn as_y(&self)->&T{
-        &self.y
+    pub const fn get_prime_x(&self)->T{
+        self.prime_x
     }
 
-    pub const fn as_y_mut(&mut self)->&mut T{
-        &mut self.y
+    pub const fn get_prime_y(&self)->T{
+        self.prime_x
     }
 
-    pub const fn set_x(&mut self,x:T)->&mut Self{
-        self.x=x;
+    pub const fn set_prime_x(&mut self,prime_x:T)->&mut Self{
+        self.prime_x=prime_x;
         self
     }
 
-    pub const fn set_y(&mut self,y:T)->&mut Self{
-        self.y=y;
+    pub const fn set_prime_y(&mut self,prime_y:T)->&mut Self{
+        self.prime_y=prime_y;
         self
-    }
-
-    pub const fn set_x_y(&mut self,x:T,y:T)->&mut Self{
-        self
-            .set_x(x)
-            .set_y(y)
     }
 }

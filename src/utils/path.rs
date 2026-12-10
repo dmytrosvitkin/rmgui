@@ -1,50 +1,50 @@
 #[derive(Clone)]
 pub struct Path{
-    path:Box<str>
+    boxed_str:Box<str>
 }
 
 impl Path{
-    pub const fn new(path:Box<str>)->Self{
+    pub const fn new(boxed_str:Box<str>)->Self{
         Self{
-            path
+            boxed_str
         }
     }
 
-    pub fn from_str(path_str:&str)->Self{
-        Self::new(path_str.into())
+    pub fn from_str(boxed_str_str:&str)->Self{
+        Self::new(boxed_str_str.into())
     }
 
-    pub fn get_path(&self)->Box<str>{
-        self.path.clone()
+    pub fn get_boxed_str(&self)->Box<str>{
+        self.boxed_str.clone()
     }
 
     pub const fn as_boxed_str(&self)->&Box<str>{
-        &self.path
+        &self.boxed_str
     }
 
     pub const fn as_boxed_str_mut(&mut self)->&mut Box<str>{
-        &mut self.path
+        &mut self.boxed_str
     }
     
     pub const fn as_str(&self)->&str{
-        &self.path
+        &self.boxed_str
     }
 
     pub const fn as_str_mut(&mut self)->&mut str{
-        &mut self.path
+        &mut self.boxed_str
     }
 
     pub fn to_string(&self)->String{
-        self.get_path().into_string()
+        self.get_boxed_str().into_string()
     }
 
-    pub fn set_path(&mut self,path:Box<str>)->&mut Self{
-        self.path=path;
+    pub fn set_boxed_str(&mut self,boxed_str:Box<str>)->&mut Self{
+        self.boxed_str=boxed_str;
         self
     }
 
-    pub fn set_path_str(&mut self,path_str:&str)->&mut Self{
-        self.path=path_str.into();
+    pub fn set_boxed_str_str(&mut self,boxed_str_str:&str)->&mut Self{
+        self.boxed_str=boxed_str_str.into();
         self
     }
 }

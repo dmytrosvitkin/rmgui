@@ -1,18 +1,6 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
-use crate::Size;
-use crate::WindowGeometry;
-use crate::utils::position::Position;
-
-use super::title::*;
-use super::fullscreen::*;
-use super::id::*;
-use super::titlebar_buttons::*;
-use super::visibility::*;
-use super::icon::*;
-use super::window_size::*;
-use super::window_position::*;
-use super::decoration::*;
+use crate::WindowConfig;
 
 static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
 const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
@@ -21,15 +9,7 @@ const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
 struct WindowData{
     is_running:bool,
 
-    title:Title,
-    window_icons:WindowIcons,
-
-    window_geometry:WindowGeometry,
-
-    decoration:DecorationSetting,
-    titlebar_buttons:TitlebarButtons,
-    visibility:VisibilitySetting,
-    fullscreen:FullscreenSetting
+    window_config:WindowConfig
 }
 
 impl Default for WindowData{

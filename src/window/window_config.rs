@@ -1,0 +1,67 @@
+use crate::{Position, Size, WindowFullscreenSetting, WindowGeometry, WindowIcons, WindowPosition, WindowSize, window::{WindowDecorationSetting, WindowTitle, WindowVisibilitySetting}};
+
+#[derive(Clone)]
+pub struct WindowConfig{
+    window_title:WindowTitle,
+    window_icons:WindowIcons,
+
+    window_geometry:WindowGeometry,
+    
+    window_visibility_setting:WindowVisibilitySetting,
+    window_decoration_setting:WindowDecorationSetting,
+    window_fullscreen_setting:WindowFullscreenSetting
+}
+
+impl WindowConfig{
+    pub const fn new(
+        window_title:WindowTitle,
+        window_icons:WindowIcons,
+
+        window_geometry:WindowGeometry,
+    
+        window_visibility_setting:WindowVisibilitySetting,
+        window_decoration_setting:WindowDecorationSetting,
+        window_fullscreen_setting:WindowFullscreenSetting
+    )
+    ->Self{
+        Self{
+            window_title,
+            window_icons,
+
+            window_geometry,
+            
+            window_visibility_setting,
+            window_decoration_setting,
+            window_fullscreen_setting
+        }
+    }
+
+    pub const fn new_default()->Self{
+        Self::new(
+            WindowTitle::from_str("New Application Window"),
+            WindowIcons::new(
+                None,
+                    None
+            ),
+
+            WindowGeometry::new(
+                WindowSize::new(
+                    Size::new(800,600),
+                    Size::new_min(),
+                    Size::new_max(),
+                    Size::new(true,true)
+                ),
+                WindowPosition::new(
+                    Position::new(0,0)
+                )
+            ),
+
+            WindowVisibilitySetting::new(
+                false,
+                false,
+                true,
+                true
+            )
+        )
+    }
+}

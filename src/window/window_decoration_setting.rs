@@ -1,80 +1,131 @@
 #[derive(Clone,Copy)]
-pub(super)struct DecorationSetting{
-    is_decorated:bool
+pub struct WindowDecorationSetting{
+    is_decorated:bool,
+    window_titlebar_buttons:WindowTitlebarButtons
 }
 
-impl DecorationSetting{
-    pub(super)const fn new(is_decorated:bool)->Self{
+impl WindowDecorationSetting{
+    pub const fn new(is_decorated:bool,window_titlebar_buttons:WindowTitlebarButtons)->Self{
         Self{
-            is_decorated
+            is_decorated,
+            window_titlebar_buttons
         }
     }
 
-    pub(super)const fn is_decorated(self)->bool{
+    pub const fn new_default()->Self{
+        Self::new(
+            true,
+            WindowTitlebarButtons::new_default()
+        )
+    }
+
+    pub const fn as_is_decorated(&self)->&bool{
+        &self.is_decorated
+    }
+
+    pub const fn as_window_titlebar_buttons(&self)->&WindowTitlebarButtons{
+        &self.window_titlebar_buttons
+    }
+
+    pub const fn as_is_decorated_mut(&mut self)->&mut bool{
+        &mut self.is_decorated
+    }
+
+    pub const fn as_window_titlebar_buttons_mut(&mut self)->&mut WindowTitlebarButtons{
+        &mut self.window_titlebar_buttons
+    }
+
+    pub const fn is_decorated(&self)->bool{
         self.is_decorated
     }
 
-    pub(super)const fn change_is_decorated(&mut self,is_decorated:bool)->&mut Self{
+    pub const fn get_window_titlebar_buttons(&self)->WindowTitlebarButtons{
+        self.window_titlebar_buttons
+    }
+
+    pub const fn change_is_decorated(&mut self,is_decorated:bool)->&mut Self{
         self.is_decorated=is_decorated;
+        self
+    }
+
+    pub const fn set_window_titlebar_buttons(&mut self,window_titlebar_buttons:WindowTitlebarButtons)->&mut Self{
+        self.window_titlebar_buttons=window_titlebar_buttons;
         self
     }
 }
 
 #[derive(Clone,Copy)]
-pub(super)struct TitlebarButtons{
+pub struct WindowTitlebarButtons{
     minimize_button:bool,
     maximize_button:bool,
-    close_button:bool,
+    close_button:bool
 }
 
-impl TitlebarButtons{
-    pub(super)const fn new(minimize_button_state:bool,maximize_button_state:bool,close_button_state:bool)->Self{
+impl WindowTitlebarButtons{
+    pub const fn new(minimize_button:bool,maximize_button:bool,close_button:bool)->Self{
         Self{
-            minimize_button:minimize_button_state,
-            maximize_button:maximize_button_state,
-            close_button:close_button_state,
+            minimize_button,
+            maximize_button,
+            close_button
         }
     }
 
-    pub(super)const fn get_minimize_button_state(&self)->bool{
+    pub const fn new_default()->Self{
+        Self::new(
+            true,
+            true,
+            true
+        )
+    }
+
+    pub const fn as_minimize_button(&self)->&bool{
+        &self.minimize_button
+    }
+
+    pub const fn as_maximize_button(&self)->&bool{
+        &self.maximize_button
+    }
+
+    pub const fn as_close_button(&self)->&bool{
+        &self.close_button
+    }
+
+    pub const fn as_minimize_button_mut(&self)->&mut bool{
+        &mut self.minimize_button
+    }
+
+    pub const fn as_maximize_button_mut(&mut self)->&mut bool{
+        &mut self.maximize_button
+    }
+
+    pub const fn as_close_button_mut(&mut self)->&mut bool{
+        &mut self.close_button
+    }
+
+    pub const fn get_minimize_button(&self)->bool{
         self.minimize_button
     }
 
-    pub(super)const fn get_maximize_button_state(&self)->bool{
+    pub const fn get_maximize_button(&self)->bool{
         self.maximize_button
     }
 
-    pub(super)const fn get_close_button_state(&self)->bool{
+    pub const fn get_close_button(&self)->bool{
         self.close_button
     }
 
-    pub(super)const fn get_all_buttons_states(&self)->[bool;3]{
-        [
-            self.get_minimize_button_state(),
-            self.get_maximize_button_state(),
-            self.get_close_button_state()
-        ]
-    }
-
-    pub(super)const fn set_minimize_button_state(&mut self,minimize_button_state:bool)->&mut Self{
-        self.close_button=minimize_button_state;
+    pub const fn set_minimize_button(&mut self,minimize_button:bool)->&mut Self{
+        self.minimize_button=minimize_button;
         self
     }
 
-    pub(super)const fn set_maximize_button_state(&mut self,maximize_button_state:bool)->&mut Self{
-        self.close_button=maximize_button_state;
+    pub const fn set_maximize_button(&mut self,maximize_button:bool)->&mut Self{
+        self.maximize_button=maximize_button;
         self
     }
 
-    pub(super)const fn set_close_button_state(&mut self,close_button_state:bool)->&mut Self{
-        self.close_button=close_button_state;
+    pub const fn set_minimize_button(&mut self,close_button:bool)->&mut Self{
+        self.close_button=close_button;
         self
-    }
-
-    pub(super)const fn set_all_buttons_states(&mut self,minimize_button_state:bool,maximize_button_state:bool,close_button_state:bool)->&mut Self{
-        self
-            .set_minimize_button_state(minimize_button_state)
-            .set_maximize_button_state(maximize_button_state)
-            .set_close_button_state(close_button_state)
     }
 }
