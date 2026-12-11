@@ -2,18 +2,18 @@ use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
 use crate::{WindowConfig, window::Id, window_config};
 
-static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
-const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
+pub(super)static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
+pub(super)const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
 
 #[derive(Clone)]
-struct WindowData{
-    is_running:bool,
+pub(super)struct WindowData{
+    pub(super)is_running:bool,
     //(super)
-    window_config:WindowConfig
+    pub(super)window_config:WindowConfig
 }
 
 impl WindowData{
-    pub const fn new(is_running:bool,window_config:WindowConfig)->Self{
+    pub(super)const fn new(is_running:bool,window_config:WindowConfig)->Self{
         Self{
             is_running,
             //
@@ -21,105 +21,105 @@ impl WindowData{
         }
     }
 
-    pub fn new_default()->Self{
+    pub(super)fn new_default()->Self{
         Self{
             is_running:false,
             window_config:WindowConfig::new_default()
         }
     }
 
-    pub const fn as_is_running(&self)->&bool{
+    pub(super)const fn as_is_running(&self)->&bool{
         &self.is_running
     }
 
-    pub const fn as_window_config(&self)->&WindowConfig{
+    pub(super)const fn as_window_config(&self)->&WindowConfig{
         &self.window_config
     }
 
-    pub const fn as_is_running_mut(&mut self)->&mut bool{
+    pub(super)const fn as_is_running_mut(&mut self)->&mut bool{
         &mut self.is_running
     }
 
-    pub const fn as_window_config_mut(&mut self)->&mut WindowConfig{
+    pub(super)const fn as_window_config_mut(&mut self)->&mut WindowConfig{
         &mut self.window_config
     }
 
-    pub const fn is_running(&self)->bool{
+    pub(super)const fn is_running(&self)->bool{
         self.is_running
     }
 
-    pub fn get_window_config(&self)->WindowConfig{
+    pub(super)fn get_window_config(&self)->WindowConfig{
         self.window_config.clone()
     }
 
-    pub const fn change_is_running(&mut self,is_running:bool)->&mut Self{
+    pub(super)const fn change_is_running(&mut self,is_running:bool)->&mut Self{
         self.is_running=is_running;
         self
     }
 
-    pub fn set_window_config(&mut self,window_config:WindowConfig)->&mut Self{
+    pub(super)fn set_window_config(&mut self,window_config:WindowConfig)->&mut Self{
         self.window_config=window_config;
         self
     }
 }
 
 #[derive(Clone)]
-struct WindowDataUnit{
+pub(super)struct WindowDataUnit{
     window_data_unit:Option<Box<WindowData>>
 }
 
 impl WindowDataUnit{
-    const fn new(window_data_unit:Option<Box<WindowData>>)->Self{
+    pub(super)const fn new(window_data_unit:Option<Box<WindowData>>)->Self{
         Self{
             window_data_unit
         }
     }
 
-    fn from_window_data(window_data:WindowData)->Self{
+    pub(super)fn from_window_data(window_data:WindowData)->Self{
         Self{
             window_data_unit:Some(Box::new(window_data))
         }
     }
 
-    const fn none()->Self{
+    pub(super)const fn none()->Self{
         Self{
             window_data_unit:None
         }
     }
 
-    const fn as_window_data(&self)->Option<&WindowData>{
+    pub(super)const fn as_window_data(&self)->Option<&WindowData>{
         match &self.window_data_unit{
             Some(boxed_window_data)=>Some(boxed_window_data),
             None=>None
         }
     }
 
-    fn as_window_data_mut(&mut self)->Option<&mut WindowData>{
+    pub(super)fn as_window_data_mut(&mut self)->Option<&mut WindowData>{
         self.window_data_unit.as_deref_mut()
     }
 
-    fn get_window_data_unit(&self)->Option<Box<WindowData>>{
+    pub(super)fn get_window_data_unit(&self)->Option<Box<WindowData>>{
         self.window_data_unit.clone()
     }
 
-    const fn take_window_data_unit(&mut self)->Option<Box<WindowData>>{
+    pub(super)const fn take_window_data_unit(&mut self)->Option<Box<WindowData>>{
         self.window_data_unit.take()
     }
 
-    const fn is_none(&self)->bool{
+    pub(super)const fn is_none(&self)->bool{
         self.window_data_unit.is_none()
     }
 
-    const fn is_some(&self)->bool{
+    pub(super)const fn is_some(&self)->bool{
         self.window_data_unit.is_some()
     }
 
-    fn delete(&mut self)->&mut Self{
+    pub(super)fn delete(&mut self)->&mut Self{
         self.window_data_unit=None;
         self
     }
 
-    fn set_window_data_unit(&mut self,window_data_unit:Option<Box<WindowData>>)->&mut Self{
+    pub(super)fn set_window_data_unit(&mut self,window_data_unit:Option<Box<WindowData>>)->&mut Self{
         self.window_data_unit=window_data_unit;
         self
     }
@@ -139,11 +139,11 @@ pub enum WindowError{
 pub type WindowResult<T>=Result<T,WindowError>;
 
 impl Window{
-    const fn get_window_id(&self)->Id<usize>{
+    pub(super)const fn get_window_id(&self)->Id<usize>{
         self.window_id
     }
 
-    const fn get_raw_window_id(&self)->usize{
+    pub(super)const fn get_raw_window_id(&self)->usize{
         self.get_window_id().get_id()
     }
 }

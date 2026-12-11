@@ -1,3 +1,5 @@
+use crate::Window;
+
 use super::WindowPosition;
 use super::WindowSize;
 

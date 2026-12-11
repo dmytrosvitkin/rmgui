@@ -1,4 +1,6 @@
-use crate::Window;
+use std::sync::RwLockReadGuard;
+
+use crate::{Window, WindowError, WindowResult, window::{WINDOW_REGISTRY, WR_POISONED}, window_decoration_setting};
 
 #[derive(Clone,Copy)]
 pub struct WindowDecorationSetting{
@@ -133,19 +135,98 @@ impl WindowTitlebarButtons{
 }
 
 impl Window{
-    pub fn get_window_decoration_setting(){}
+    pub fn get_window_decoration_setting(&self)->WindowResult<WindowDecorationSetting>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_decoration_setting:WindowDecorationSetting;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            window_decoration_setting=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting,
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_decoration_setting)
+    }
 
-    pub fn set_window_decoration_setting(){}
+    pub fn set_window_decoration_setting(&self,window_decoration_setting:WindowDecorationSetting)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting=window_decoration_setting,
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 
-    pub fn is_decorated(){}
+    pub fn is_decorated(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let is_decorated:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            is_decorated=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting.is_decorated(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(is_decorated)
+    }
 
     pub fn change_is_decorated(){}
 
-    pub fn get_window_titlebar_buttons(){}
+    pub fn get_window_titlebar_buttons(&self)->WindowResult<WindowTitlebarButtons>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_titlebar_buttons:WindowTitlebarButtons;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            window_titlebar_buttons=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting.get_window_titlebar_buttons(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_titlebar_buttons)
+    }
 
     pub fn set_window_titlebar_buttons(){}
 
-    pub fn get_minimize_button(){}
+    pub fn get_minimize_button(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let minimize_button:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            minimize_button=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_minimize_button(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(minimize_button)
+    }
 
     pub fn set_minimize_button(){}
 

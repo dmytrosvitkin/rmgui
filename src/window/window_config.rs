@@ -2,14 +2,14 @@ use crate::{Position, Size, Title, WindowFullscreenSetting, WindowGeometry, Wind
 
 #[derive(Clone)]
 pub struct WindowConfig{
-    window_title:WindowTitle,
-    window_icons:WindowIcons,
+    pub(super)window_title:WindowTitle,
+    pub(super)window_icons:WindowIcons,
 
-    window_geometry:WindowGeometry,
+    pub(super)window_geometry:WindowGeometry,
     
-    window_visibility_setting:WindowVisibilitySetting,
-    window_decoration_setting:WindowDecorationSetting,
-    window_fullscreen_setting:WindowFullscreenSetting
+    pub(super)window_visibility_setting:WindowVisibilitySetting,
+    pub(super)window_decoration_setting:WindowDecorationSetting,
+    pub(super)window_fullscreen_setting:WindowFullscreenSetting
 }
 
 impl WindowConfig{
