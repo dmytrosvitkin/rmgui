@@ -1,4 +1,4 @@
-use crate::Title;
+use crate::{Title, Window};
 
 #[derive(Clone)]
 pub struct WindowTitle{
@@ -28,4 +28,14 @@ impl WindowTitle{
         self.title=title;
         self
     }
+}
+
+impl Window{
+    pub fn get_window_title(){}
+
+    pub fn set_window_title(){}
+
+    pub fn get_title(){}
+
+    pub fn set_title(){}
 }

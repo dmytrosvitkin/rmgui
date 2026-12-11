@@ -1,4 +1,4 @@
-use crate::{Position, Size, WindowFullscreenSetting, WindowGeometry, WindowIcons, WindowPosition, WindowSize, window::{WindowDecorationSetting, WindowTitle, WindowVisibilitySetting}};
+use crate::{Position, Size, Title, WindowFullscreenSetting, WindowGeometry, WindowIcons, WindowPosition, WindowSize, window::{WindowDecorationSetting, WindowTitle, WindowVisibilitySetting}};
 
 #[derive(Clone)]
 pub struct WindowConfig{
@@ -38,7 +38,9 @@ impl WindowConfig{
 
     pub fn new_default()->Self{
         Self::new(
-            WindowTitle::from_str("New Application Window"),
+            WindowTitle::new(
+                Title::from_str("New Application Window")
+            ),
             WindowIcons::new(
                 None,
                     None

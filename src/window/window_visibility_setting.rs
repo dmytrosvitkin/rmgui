@@ -1,3 +1,5 @@
+use crate::Window;
+
 #[derive(Clone,Copy)]
 pub struct WindowVisibilitySetting{
     is_hidden:bool,
@@ -92,4 +94,18 @@ impl WindowVisibilitySetting{
         self.is_on_taskbar=is_on_taskbar;
         self
     }
+}
+
+impl Window{
+    pub fn get_window_visibility_setting(){}
+
+    pub fn set_window_visibility_setting(){}
+
+    pub fn is_hidden(){}
+
+    pub fn is_transparent(){}
+
+    pub fn is_on_screenshare(){}
+
+    pub fn is_on_taskbar(){}
 }

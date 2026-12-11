@@ -204,13 +204,3 @@ impl Window{
         Ok(self)
     }
 }
-
-impl Window{
-    pub fn get_window_title(){}
-
-    pub fn set_window_title(){}
-
-    pub fn get_window_visibility_setting(){}
-
-    pub fn set_window_visibility_setting(){}
-}

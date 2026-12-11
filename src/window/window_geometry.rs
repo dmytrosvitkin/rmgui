@@ -56,3 +56,9 @@ impl WindowGeometry{
         self
     }
 }
+
+impl Window{
+    pub fn get_window_geometry(){}
+
+    pub fn set_window_geometry(){}
+}
