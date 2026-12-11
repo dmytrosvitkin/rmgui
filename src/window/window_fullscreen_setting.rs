@@ -1,8 +1,10 @@
+use crate::Window;
+
 #[derive(Clone,Copy)]
 pub struct WindowFullscreenSetting{
     is_maximized:bool,
     is_fullscreen_allowed:bool,// I.E., "can it be switched by a user".
-    fullscreen_mode:WindowFullscreenMode
+    window_fullscreen_mode:WindowFullscreenMode
 }
 
 #[derive(Clone,Copy)]
@@ -13,12 +15,44 @@ pub enum WindowFullscreenMode{
 }
 
 impl WindowFullscreenSetting{
-    pub const fn new(is_maximized:bool,is_fullscreen_allowed:bool,fullscreen_mode:WindowFullscreenMode)->Self{
+    pub const fn new(is_maximized:bool,is_fullscreen_allowed:bool,window_fullscreen_mode:WindowFullscreenMode)->Self{
         Self{
             is_maximized,
             is_fullscreen_allowed,
-            fullscreen_mode
+            window_fullscreen_mode
         }
+    }
+
+    pub const fn new_default()->Self{
+        Self::new(
+            false,
+            false,
+            WindowFullscreenMode::None
+        )
+    }
+
+    pub const fn as_is_maximized(&self)->&bool{
+        &self.is_maximized
+    }
+
+    pub const fn as_is_fullscreen_allowed(&self)->&bool{
+        &self.is_fullscreen_allowed
+    }
+
+    pub const fn as_window_fullscreen_mode(&self)->&WindowFullscreenMode{
+        &self.window_fullscreen_mode
+    }
+
+    pub const fn as_is_maximized_mut(&mut self)->&mut bool{
+        &mut self.is_maximized
+    }
+
+    pub const fn as_is_fullscreen_allowed_mut(&mut self)->&mut bool{
+        &mut self.is_fullscreen_allowed
+    }
+
+    pub const fn as_window_fullscreen_mode_mut(&mut self)->&mut WindowFullscreenMode{
+        &mut self.window_fullscreen_mode
     }
 
     pub const fn is_maximized(&self)->bool{
@@ -29,16 +63,8 @@ impl WindowFullscreenSetting{
         self.is_fullscreen_allowed
     }
 
-    pub const fn get_fullscreen_mode(&self)->WindowFullscreenMode{
-        self.fullscreen_mode
-    }
-
-    pub const fn get_fullscreen_setting(&self)->(bool,bool,WindowFullscreenMode){
-        (
-            self.is_maximized(),
-            self.is_fullscreen_allowed(),
-            self.get_fullscreen_mode()
-        )
+    pub const fn get_window_fullscreen_mode(&self)->WindowFullscreenMode{
+        self.window_fullscreen_mode
     }
 
     pub const fn change_is_maximized(&mut self,is_maximized:bool)->&mut Self{
@@ -51,15 +77,26 @@ impl WindowFullscreenSetting{
         self
     }
 
-    pub const fn set_fullscreen_mode(&mut self,fullscreen_mode:WindowFullscreenMode)->&mut Self{
-        self.fullscreen_mode=fullscreen_mode;
+    pub const fn set_window_fullscreen_mode(&mut self,window_fullscreen_mode:WindowFullscreenMode)->&mut Self{
+        self.window_fullscreen_mode=window_fullscreen_mode;
         self
     }
+}
 
-    pub  const fn set_fullscreen_setting(&mut self,is_maximized:bool,is_fullscreen_allowed:bool,fullscreen_mode:WindowFullscreenMode)->&mut Self{
-        self
-            .change_is_maximized(is_maximized)
-            .change_is_fullscreen_allowed(is_fullscreen_allowed)
-            .set_fullscreen_mode(fullscreen_mode)
-    }
+impl Window{
+    pub fn get_window_fullscreen_setting(){}
+
+    pub fn set_window_fullscreen_setting(){}
+
+    pub fn is_maximized(){}
+
+    pub fn change_is_maximized(){}
+
+    pub fn is_fullscreen_allowed(){}
+
+    pub fn change_is_fullscreen_allowed(){}
+
+    pub fn get_window_fullscreen_mode(){}
+
+    pub fn set_window_fullscreen_mode(){} 
 }

@@ -1,3 +1,5 @@
+use crate::Window;
+
 #[derive(Clone,Copy)]
 pub struct WindowDecorationSetting{
     is_decorated:bool,
@@ -128,4 +130,30 @@ impl WindowTitlebarButtons{
         self.close_button=close_button;
         self
     }
+}
+
+impl Window{
+    pub fn get_window_decoration_setting(){}
+
+    pub fn set_window_decoration_setting(){}
+
+    pub fn is_decorated(){}
+
+    pub fn change_is_decorated(){}
+
+    pub fn get_window_titlebar_buttons(){}
+
+    pub fn set_window_titlebar_buttons(){}
+
+    pub fn get_minimize_button(){}
+
+    pub fn set_minimize_button(){}
+
+    pub fn get_maximize_button(){}
+
+    pub fn set_maximize_button(){}
+
+    pub fn get_close_button(){}
+
+    pub fn set_close_button(){}
 }
