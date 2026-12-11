@@ -188,7 +188,22 @@ impl Window{
         Ok(is_decorated)
     }
 
-    pub fn change_is_decorated(){}
+    pub fn change_is_decorated(&self,is_decorated:bool)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.window_config.window_decoration_setting.change_is_decorated(is_decorated);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 
     pub fn get_window_titlebar_buttons(&self)->WindowResult<WindowTitlebarButtons>{
         let window_index:usize=self.get_raw_window_id();
@@ -208,7 +223,22 @@ impl Window{
         Ok(window_titlebar_buttons)
     }
 
-    pub fn set_window_titlebar_buttons(){}
+    pub fn set_window_titlebar_buttons(&self,window_titlebar_buttons:WindowTitlebarButtons)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.window_config.window_decoration_setting.set_window_titlebar_buttons(window_titlebar_buttons);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 
     pub fn get_minimize_button(&self)->WindowResult<bool>{
         let window_index:usize=self.get_raw_window_id();
@@ -228,13 +258,90 @@ impl Window{
         Ok(minimize_button)
     }
 
-    pub fn set_minimize_button(){}
+    pub fn set_minimize_button(&self,minimize_button:bool)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_minimize_button(minimize_button);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 
-    pub fn get_maximize_button(){}
+    pub fn get_maximize_button(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let maximize_button:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            maximize_button=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_maximize_button(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(maximize_button)
+    }
 
-    pub fn set_maximize_button(){}
+    pub fn set_maximize_button(&self,maximize_button:bool)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_maximize_button(maximize_button);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 
-    pub fn get_close_button(){}
+    pub fn get_close_button(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let close_button:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            close_button=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_close_button(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(close_button)
+    }
 
-    pub fn set_close_button(){}
+    pub fn set_close_button(&self,close_button:bool)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_close_button(close_button);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
+    }
 }
