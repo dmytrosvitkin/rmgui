@@ -1,4 +1,4 @@
-use crate::{Size, utils::min_max_u32::*};
+use crate::{Size, Window, utils::min_max_u32::*};
 
 #[derive(Clone,Copy)]
 pub struct WindowSize{
@@ -37,6 +37,15 @@ impl WindowSize{
                 max_size,
                 is_resizable
             }
+        }
+    }
+
+    pub const fn new_default()->Self{
+        Self{
+            size:Size::new(800,600),
+            min_size:Size::new_min(),
+            max_size:Size::new_max(),
+            is_resizable:Size::new(true,true)
         }
     }
 
@@ -109,4 +118,26 @@ impl WindowSize{
             )
             .change_is_resizable(is_resizable)
     }
+}
+
+impl Window{
+    pub fn get_window_size(){}
+
+    pub fn set_window_size(){}
+
+    pub fn get_size(){}
+
+    pub fn set_size(){}
+
+    pub fn get_min_size(){}
+
+    pub fn set_min_size(){}
+
+    pub fn get_max_size(){}
+
+    pub fn set_max_size(){}
+
+    pub fn is_resizable(){}
+
+    pub fn change_is_resizable(){}
 }

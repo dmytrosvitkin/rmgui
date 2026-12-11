@@ -210,75 +210,7 @@ impl Window{
 
     pub fn set_window_title(){}
 
-    pub fn get_window_icons(){}
-
-    pub fn set_window_isons(){}
-
-    pub fn get_titlebat_icon(){}
-
-    pub fn set_titlebar_icon(){}
-
-    pub fn get_taskbar_icon(){}
-
-    pub fn set_taskbar_icon(){}
-
-    pub fn get_window_geometry(){}
-
-    pub fn set_window_geometry(){}
-
-    pub fn get_window_size(){}
-
-    pub fn set_window_size(){}
-
-    pub fn get_size(){}
-
-    pub fn set_size(){}
-
-    pub fn get_min_size(){}
-
-    pub fn set_min_size(){}
-
-    pub fn get_max_size(){}
-
-    pub fn set_max_size(){}
-
-    pub fn is_resizable(){}
-
-    pub fn change_is_resizable(){}
-
-    pub fn get_window_position(){}
-
-    pub fn set_window_position(){}
-
-    pub fn get_position(){}
-
-    pub fn set_position(){}
-
     pub fn get_window_visibility_setting(){}
 
     pub fn set_window_visibility_setting(){}
-
-    pub fn get_window_decoration_setting(){}
-
-    pub fn set_window_decoration_setting(){}
-
-    pub fn is_decorated(){}
-
-    pub fn change_is_decorated(){}
-
-    pub fn get_window_titlebar_buttons(){}
-
-    pub fn set_window_titlebar_buttons(){}
-
-    pub fn get_minimize_button(){}
-
-    pub fn set_minimize_button(){}
-
-    pub fn get_maximize_button(){}
-
-    pub fn set_maximize_button(){}
-
-    pub fn get_close_button(){}
-
-    pub fn set_close_button(){}
 }

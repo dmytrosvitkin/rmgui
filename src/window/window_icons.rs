@@ -1,3 +1,4 @@
+use crate::Window;
 use crate::utils::bytes::Bytes;
 use crate::utils::path::Path;
 
@@ -37,8 +38,12 @@ impl Icon{
         }
     }
 
-    pub const fn as_ref(&self)->&IconSource{
+    pub const fn as_icon_source(&self)->&IconSource{
         &self.icon_source
+    }
+
+    pub const fn as_icon_source_mut(&mut self)->&mut IconSource{
+        &mut self.icon_source
     }
 
     pub fn get_icon_source(&self)->IconSource{
@@ -65,27 +70,28 @@ impl WindowIcons{
         }
     }
 
+    pub const fn as_titlebar_icon(&self)->&Option<Icon>{
+        &self.titlebar_icon
+    }
+
+    pub const fn as_taskbar_icon(&self)->&Option<Icon>{
+        &self.taskbar_icon
+    }
+
+    pub const fn as_titlebar_icon_mut(&mut self)->&mut Option<Icon>{
+        &mut self.titlebar_icon
+    }
+
+    pub const fn as_taskbar_icon_mut(&mut self)->&mut Option<Icon>{
+        &mut self.taskbar_icon
+    }
+
     pub fn get_titlebar_icon(&self)->Option<Icon>{
         self.titlebar_icon.clone()
     }
 
-    pub fn get_titlebar_icon_as_ref(&self)->&Option<Icon>{
-        &self.titlebar_icon
-    }
-
     pub fn get_taskbar_icon(&self)->Option<Icon>{
         self.taskbar_icon.clone()
-    }
-
-    pub fn get_taskbar_icon_as_ref(&self)->&Option<Icon>{
-        &self.taskbar_icon
-    }
-
-    pub fn get_all_icons(&self)->[Option<Icon>;2]{
-        [
-            self.get_titlebar_icon(),
-            self.get_taskbar_icon()
-        ]
     }
 
     pub fn set_titlebar_icon(&mut self,titlebar_icon:Option<Icon>)->&mut Self{
@@ -97,10 +103,18 @@ impl WindowIcons{
         self.taskbar_icon=taskbar_icon;
         self
     }
+}
 
-    pub fn set_all_icons(&mut self,titlebar_icon:Option<Icon>,taskbar_icon:Option<Icon>)->&mut Self{
-        self
-            .set_titlebar_icon(titlebar_icon)
-            .set_taskbar_icon(taskbar_icon)
-    }
+impl Window{
+    pub fn get_window_icons(){}
+
+    pub fn set_window_icons(){}
+
+    pub fn get_titlebar_icon(){}
+
+    pub fn set_titlebar_icon(){}
+
+    pub fn get_taskbar_icon(){}
+
+    pub fn set_taskbar_icon(){}
 }
