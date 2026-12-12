@@ -1,6 +1,6 @@
-use std::sync::RwLockReadGuard;
+use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
-use crate::{Window, WindowError, WindowResult, window::{WINDOW_REGISTRY, WR_POISONED}, window_decoration_setting};
+use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED},window_decoration_setting};
 
 #[derive(Clone,Copy)]
 pub struct WindowDecorationSetting{
@@ -139,14 +139,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let window_decoration_setting:WindowDecorationSetting;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             window_decoration_setting=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting,
+                Some(window_data)=>window_data.as_window_config().get_window_decoration_setting(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -156,14 +156,14 @@ impl Window{
     pub fn set_window_decoration_setting(&self,window_decoration_setting:WindowDecorationSetting)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting=window_decoration_setting,
+                Some(window_data)=>{window_data.as_window_config_mut().set_window_decoration_setting(window_decoration_setting);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -174,14 +174,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let is_decorated:bool;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             is_decorated=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting.is_decorated(),
+                Some(window_data)=>window_data.as_window_config().as_window_decoration_setting().is_decorated(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -191,14 +191,14 @@ impl Window{
     pub fn change_is_decorated(&self,is_decorated:bool)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.window_config.window_decoration_setting.change_is_decorated(is_decorated);},
+                Some(window_data)=>{window_data.as_window_config_mut().as_window_decoration_setting_mut().change_is_decorated(is_decorated);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -209,14 +209,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let window_titlebar_buttons:WindowTitlebarButtons;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             window_titlebar_buttons=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting.get_window_titlebar_buttons(),
+                Some(window_data)=>window_data.as_window_config().as_window_decoration_setting().get_window_titlebar_buttons(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -226,14 +226,14 @@ impl Window{
     pub fn set_window_titlebar_buttons(&self,window_titlebar_buttons:WindowTitlebarButtons)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.window_config.window_decoration_setting.set_window_titlebar_buttons(window_titlebar_buttons);},
+                Some(window_data)=>{window_data.as_window_config_mut().as_window_decoration_setting_mut().set_window_titlebar_buttons(window_titlebar_buttons);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -244,14 +244,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let minimize_button:bool;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             minimize_button=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_minimize_button(),
+                Some(window_data)=>window_data.as_window_config().as_window_decoration_setting().as_window_titlebar_buttons().get_minimize_button(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -261,14 +261,14 @@ impl Window{
     pub fn set_minimize_button(&self,minimize_button:bool)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_minimize_button(minimize_button);},
+                Some(window_data)=>{window_data.as_window_config_mut().as_window_decoration_setting_mut().as_window_titlebar_buttons_mut().set_minimize_button(minimize_button);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -279,14 +279,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let maximize_button:bool;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             maximize_button=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_maximize_button(),
+                Some(window_data)=>window_data.as_window_config().as_window_decoration_setting().as_window_titlebar_buttons().get_maximize_button(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -296,14 +296,14 @@ impl Window{
     pub fn set_maximize_button(&self,maximize_button:bool)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_maximize_button(maximize_button);},
+                Some(window_data)=>{window_data.as_window_config_mut().as_window_decoration_setting_mut().as_window_titlebar_buttons_mut().set_maximize_button(maximize_button);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -314,14 +314,14 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let close_button:bool;
         {
-            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
             };
             //
             close_button=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.window_config.window_decoration_setting.as_window_titlebar_buttons().get_close_button(),
+                Some(window_data)=>window_data.as_window_config().as_window_decoration_setting().as_window_titlebar_buttons().get_close_button(),
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
@@ -331,14 +331,14 @@ impl Window{
     pub fn set_close_button(&self,close_button:bool)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         {
-            let mut window_registry_write_guard=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
             match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.window_config.window_decoration_setting.as_window_titlebar_buttons_mut().set_close_button(close_button);},
+                Some(window_data)=>{window_data.as_window_config_mut().as_window_decoration_setting_mut().as_window_titlebar_buttons_mut().set_close_button(close_button);},
                 None=>return Err(WindowError::DeletedWindow{window_id:window_index})
             }
         }
