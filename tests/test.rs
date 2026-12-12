@@ -5,7 +5,9 @@ use rmgui::*;
 #[test]
 fn test(){
     let window_1:Window=Window::new_default();
-    let _ = window
-    println!("{}",window_1.is_decorated().unwrap())
+
+    println!("{}",window_1.get_close_button().unwrap());
+    let _ = window_1.set_close_button(false);
+    println!("{}",window_1.get_close_button().unwrap())
 }
 

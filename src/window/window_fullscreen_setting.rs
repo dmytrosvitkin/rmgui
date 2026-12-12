@@ -1,4 +1,6 @@
-use crate::Window;
+use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+
+use crate::{Window, WindowError, WindowResult, window::{WINDOW_REGISTRY, WR_POISONED}};
 
 #[derive(Clone,Copy)]
 pub struct WindowFullscreenSetting{
@@ -84,19 +86,83 @@ impl WindowFullscreenSetting{
 }
 
 impl Window{
-    pub fn get_window_fullscreen_setting(){}
+    pub fn get_window_fullscreen_setting(&self)->WindowResult<WindowFullscreenSetting>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_fullscreen_setting:WindowFullscreenSetting;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            window_fullscreen_setting=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_fullscreen_setting,
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_fullscreen_setting)
+    }
 
     pub fn set_window_fullscreen_setting(){}
 
-    pub fn is_maximized(){}
+    pub fn is_maximized(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let is_maximized:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            is_maximized=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.as_window_config().window_fullscreen_setting.is_maximized(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(is_maximized)
+    }
 
     pub fn change_is_maximized(){}
 
-    pub fn is_fullscreen_allowed(){}
+    pub fn is_fullscreen_allowed(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let is_fullscreen_allowed:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            is_fullscreen_allowed=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_fullscreen_setting.is_fullscreen_allowed(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(is_fullscreen_allowed)
+    }
 
     pub fn change_is_fullscreen_allowed(){}
 
-    pub fn get_window_fullscreen_mode(){}
+    pub fn get_window_fullscreen_mode(&self)->WindowResult<WindowFullscreenMode>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_fullscreen_mode:WindowFullscreenMode;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<super::WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            window_fullscreen_mode=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.window_config.window_fullscreen_setting.get_window_fullscreen_mode(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_fullscreen_mode)
+    }
 
     pub fn set_window_fullscreen_mode(){} 
 }
