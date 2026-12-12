@@ -1,6 +1,6 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
-use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED},window_decoration_setting};
+use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
 #[derive(Clone,Copy)]
 pub struct WindowDecorationSetting{
