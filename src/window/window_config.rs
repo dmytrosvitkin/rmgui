@@ -167,7 +167,7 @@ impl Window{
         let window_index:usize=self.get_raw_window_id();
         let window_config:WindowConfig;
         {
-            let window_regitsry_read_guard=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            let window_regitsry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             let Some(window_data_unit)=window_regitsry_read_guard.get(window_index)else{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_regitsry_read_guard.len()})

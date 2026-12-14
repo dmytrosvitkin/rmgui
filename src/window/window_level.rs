@@ -2,7 +2,7 @@ use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
-#[derive(Clone,Copy)]
+#[derive(Clone,Copy,Debug)]
 pub enum WindowLevel{
     Top,
     Middle,

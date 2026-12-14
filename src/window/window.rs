@@ -168,4 +168,62 @@ impl Window{
             WindowConfig::new_default()
         )
     }
+
+    pub fn delete(&self)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            window_data_unit.delete();
+        }
+        Err(WindowError::DeletedWindow{window_id:window_index})
+    }
+
+    pub fn is_deleted(&self)->WindowResult<bool>{
+        let window_index:usize=self.get_raw_window_id();
+        let is_deleted:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_read_guard.len()})
+            };
+            //
+            is_deleted=window_data_unit.is_none()
+        }
+        Ok(is_deleted)
+    }
+
+    pub fn is_out_of_bounds(&self)->bool{
+        let window_index:usize=self.get_raw_window_id();
+        let is_out_of_bounds:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            is_out_of_bounds=match window_registry_read_guard.get(window_index){
+                Some(_)=>true,
+                None=>false
+            }
+        }
+        is_out_of_bounds
+    }
+
+    pub fn is_valid(&self)->bool{
+        let window_index:usize=self.get_raw_window_id();
+        let is_valid:bool;
+        {
+            let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_read_guard.get(window_index)else{
+                return false
+            };
+            //
+            is_valid=window_data_unit.is_some()
+        }
+        is_valid
+    }
 }
