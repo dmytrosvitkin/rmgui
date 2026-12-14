@@ -25,6 +25,12 @@ pub mod window_icons;
 pub mod window_decoration_setting;
     pub use window_decoration_setting::*;
 
+pub mod window_titlebar_buttons;
+    pub use window_titlebar_buttons::*;
+
+pub mod window_theme;
+    pub use window_theme::*;
+
 pub mod window_visibility_setting;
     pub use window_visibility_setting::*;
 
