@@ -8,7 +8,6 @@ pub(super)const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
 #[derive(Clone)]
 pub(super)struct WindowData{
     pub(super)is_running:bool,
-    //(super)
     pub(super)window_config:WindowConfig
 }
 

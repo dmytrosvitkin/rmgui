@@ -39,3 +39,6 @@ pub mod window_fullscreen_setting;
 
 pub mod window_title;
     pub use window_title::*;
+
+pub mod window_commands;
+    pub use window_commands::*;
