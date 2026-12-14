@@ -168,39 +168,4 @@ impl Window{
             WindowConfig::new_default()
         )
     }
-
-    pub fn get_window_config(&self)->WindowResult<WindowConfig>{
-        let window_index:usize=self.get_raw_window_id();
-        let window_config:WindowConfig;
-        {
-            let window_regitsry_read_guard=WINDOW_REGISTRY.read().expect(WR_POISONED);
-            //
-            let Some(window_data_unit)=window_regitsry_read_guard.get(window_index)else{
-                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_regitsry_read_guard.len()})
-            };
-            //
-            window_config=match window_data_unit.as_window_data(){
-                Some(window_data)=>window_data.get_window_config(),
-                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
-            }
-        }
-        Ok(window_config)
-    }
-
-    pub fn set_window_config(&self,window_config:WindowConfig)->WindowResult<&Self>{
-        let window_index:usize=self.get_raw_window_id();
-        {
-            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
-            //
-            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
-                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
-            };
-            //
-            match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>{window_data.set_window_config(window_config);},
-                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
-            }
-        }
-        Ok(self)
-    }
 }

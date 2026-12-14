@@ -1,4 +1,9 @@
-use crate::{Position, Size, Title, WindowFullscreenSetting, WindowGeometry, WindowIcons, WindowPosition, WindowSize, window::{WindowDecorationSetting, WindowTitle, WindowVisibilitySetting}};
+use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+
+use crate::utils::{Size,Position,Title};
+
+use super::{WindowTitle,WindowIcons,WindowGeometry,WindowSize,WindowPosition,WindowLevel,WindowVisibilitySetting,WindowDecorationSetting,WindowFullscreenSetting};
+use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
 #[derive(Clone)]
 pub struct WindowConfig{
@@ -46,30 +51,11 @@ impl WindowConfig{
                     None
             ),
 
-            WindowGeometry::new(
-                WindowSize::new(
-                    Size::new(800,600),
-                    Size::new_min(),
-                    Size::new_max(),
-                    Size::new(true,true)
-                ),
-                WindowPosition::new(
-                    Position::new(0,0)
-                )
-            ),
+            WindowGeometry::new_default(),
 
-            WindowVisibilitySetting::new(
-                false,
-                false,
-                true,
-                true
-            ),
+            WindowVisibilitySetting::new_default(),
             WindowDecorationSetting::new_default(),
-            WindowFullscreenSetting::new(
-                false,
-                false,
-                super::WindowFullscreenMode::None
-            )
+            WindowFullscreenSetting::new_default()
         )
     }
 
@@ -173,5 +159,42 @@ impl WindowConfig{
     pub const fn set_window_fullscreen_setting(&mut self,window_fullscreen_setting:WindowFullscreenSetting)->&mut Self{
         self.window_fullscreen_setting=window_fullscreen_setting;
         self
+    }
+}
+
+impl Window{
+    pub fn get_window_config(&self)->WindowResult<WindowConfig>{
+        let window_index:usize=self.get_raw_window_id();
+        let window_config:WindowConfig;
+        {
+            let window_regitsry_read_guard=WINDOW_REGISTRY.read().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_regitsry_read_guard.get(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_regitsry_read_guard.len()})
+            };
+            //
+            window_config=match window_data_unit.as_window_data(){
+                Some(window_data)=>window_data.get_window_config(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(window_config)
+    }
+
+    pub fn set_window_config(&self,window_config:WindowConfig)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>{window_data.set_window_config(window_config);},
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        Ok(self)
     }
 }
