@@ -1,29 +1,30 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
-use crate::{WindowConfig, window::Id, window_config};
+use crate::{WindowCommands, WindowConfig, window::Id, window_config};
 
 pub(super)static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
 pub(super)const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
 
-#[derive(Clone)]
 pub(super)struct WindowData{
     pub(super)is_running:bool,
-    pub(super)window_config:WindowConfig
+    pub(super)window_config:WindowConfig,
+    pub(super)window_commands:WindowCommands
 }
 
 impl WindowData{
-    pub(super)const fn new(is_running:bool,window_config:WindowConfig)->Self{
+    pub(super)const fn new(is_running:bool,window_config:WindowConfig,window_commands:WindowCommands)->Self{
         Self{
             is_running,
-            //
-            window_config
+            window_config,
+            window_commands
         }
     }
 
     pub(super)fn new_default()->Self{
         Self{
             is_running:false,
-            window_config:WindowConfig::new_default()
+            window_config:WindowConfig::new_default(),
+            window_commands:WindowCommands::new_default()
         }
     }
 
@@ -62,7 +63,6 @@ impl WindowData{
     }
 }
 
-#[derive(Clone)]
 pub(super)struct WindowDataUnit{
     window_data_unit:Option<Box<WindowData>>
 }
@@ -97,10 +97,6 @@ impl WindowDataUnit{
         self.window_data_unit.as_deref_mut()
     }
 
-    pub(super)fn get_window_data_unit(&self)->Option<Box<WindowData>>{
-        self.window_data_unit.clone()
-    }
-
     pub(super)const fn take_window_data_unit(&mut self)->Option<Box<WindowData>>{
         self.window_data_unit.take()
     }
@@ -115,11 +111,6 @@ impl WindowDataUnit{
 
     pub(super)fn delete(&mut self)->&mut Self{
         self.window_data_unit=None;
-        self
-    }
-
-    pub(super)fn set_window_data_unit(&mut self,window_data_unit:Option<Box<WindowData>>)->&mut Self{
-        self.window_data_unit=window_data_unit;
         self
     }
 }
@@ -148,9 +139,9 @@ impl Window{
 }
 
 impl Window{
-    pub fn new(window_config:WindowConfig)->Self{
+    pub fn new(window_config:WindowConfig,window_commands:WindowCommands)->Self{
         let window_index:usize;
-        let window_data:WindowData=WindowData::new(false,window_config);
+        let window_data:WindowData=WindowData::new(false,window_config,window_commands);
         let window_data_unit:WindowDataUnit=WindowDataUnit::from_window_data(window_data);
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
@@ -164,7 +155,8 @@ impl Window{
 
     pub fn new_default()->Self{
         Self::new(
-            WindowConfig::new_default()
+            WindowConfig::new_default(),
+            WindowCommands::new_default()
         )
     }
 
@@ -177,9 +169,13 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
+            if window_data_unit.is_none(){
+                return Err(WindowError::DeletedWindow{window_id:window_index})
+            };
+            //
             window_data_unit.delete();
         }
-        Err(WindowError::DeletedWindow{window_id:window_index})
+        Ok(self)
     }
 
     pub fn is_deleted(&self)->WindowResult<bool>{
@@ -204,8 +200,8 @@ impl Window{
             let window_registry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);
             //
             is_out_of_bounds=match window_registry_read_guard.get(window_index){
-                Some(_)=>true,
-                None=>false
+                Some(_)=>false,
+                None=>true
             }
         }
         is_out_of_bounds
