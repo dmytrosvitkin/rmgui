@@ -36,12 +36,20 @@ impl WindowData{
         &self.window_config
     }
 
+    pub(super)const fn as_window_commands(&self)->&WindowCommands{
+        &self.window_commands
+    }
+
     pub(super)const fn as_is_running_mut(&mut self)->&mut bool{
         &mut self.is_running
     }
 
     pub(super)const fn as_window_config_mut(&mut self)->&mut WindowConfig{
         &mut self.window_config
+    }
+
+    pub(super)const fn as_window_commands_mut(&mut self)->&mut WindowCommands{
+        &mut self.window_commands
     }
 
     pub(super)const fn is_running(&self)->bool{
