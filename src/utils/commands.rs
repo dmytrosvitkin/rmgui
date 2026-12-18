@@ -1,0 +1,1 @@
+pub type Command=Box<dyn FnMut()+Send+Sync+'static>;

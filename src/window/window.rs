@@ -24,7 +24,7 @@ impl WindowData{
         Self{
             is_running:false,
             window_config:WindowConfig::new_default(),
-            window_commands:WindowCommands::new_default()
+            window_commands:WindowCommands::new_empty()
         }
     }
 
@@ -164,7 +164,7 @@ impl Window{
     pub fn new_default()->Self{
         Self::new(
             WindowConfig::new_default(),
-            WindowCommands::new_default()
+            WindowCommands::new_empty()
         )
     }
 

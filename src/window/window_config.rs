@@ -9,9 +9,9 @@ use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGIS
 pub struct WindowConfig{
     window_title:WindowTitle,
     window_icons:WindowIcons,
-
+    //
     window_geometry:WindowGeometry,
-    
+    //
     window_visibility_setting:WindowVisibilitySetting,
     window_decoration_setting:WindowDecorationSetting,
     window_fullscreen_setting:WindowFullscreenSetting
@@ -21,20 +21,21 @@ impl WindowConfig{
     pub const fn new(
         window_title:WindowTitle,
         window_icons:WindowIcons,
-
+        //
         window_geometry:WindowGeometry,
-    
+        //
         window_visibility_setting:WindowVisibilitySetting,
         window_decoration_setting:WindowDecorationSetting,
         window_fullscreen_setting:WindowFullscreenSetting
     )
-    ->Self{
+    ->Self
+    {
         Self{
             window_title,
             window_icons,
-
+            //
             window_geometry,
-            
+            //
             window_visibility_setting,
             window_decoration_setting,
             window_fullscreen_setting
@@ -50,9 +51,9 @@ impl WindowConfig{
                 None,
                     None
             ),
-
+            //
             WindowGeometry::new_default(),
-
+            //
             WindowVisibilitySetting::new_default(),
             WindowDecorationSetting::new_default(),
             WindowFullscreenSetting::new_default()
@@ -165,6 +166,7 @@ impl WindowConfig{
 impl Window{
     pub fn get_window_config(&self)->WindowResult<WindowConfig>{
         let window_index:usize=self.get_raw_window_id();
+        //
         let window_config:WindowConfig;
         {
             let window_regitsry_read_guard:RwLockReadGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.read().expect(WR_POISONED);

@@ -1,33 +1,48 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+use std::mem::replace as mem_replace;
+
+use crate::Command;
 
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
-pub type WindowCommand=Box<dyn FnMut()+Send+Sync>;
-
 pub struct WindowCommands{
-    on_launch_command:WindowCommand,
-    on_close_command:WindowCommand
+    on_launch_command:Command,
+    on_close_command:Command
 }
 
 impl WindowCommands{
-    pub fn new(on_launch_command:WindowCommand,on_close_command:WindowCommand)->Self{
+    pub fn new<LC:FnMut()+Send+Sync+'static,CC:FnMut()+Send+Sync+'static>(on_launch_command:LC,on_close_command:CC)->Self{
+        let on_launch_command:Command=Box::new(on_launch_command);
+        let on_close_command:Command=Box::new(on_close_command);
+        //
         Self{
             on_launch_command,
             on_close_command
         }
     }
 
-    pub fn new_default()->Self{
+    pub fn new_empty()->Self{
         Self::new(
-            Box::new(||{}),
-            Box::new(||{})
+            ||{},
+            ||{}
         )
+    }
+
+    pub fn replace_on_launch(&mut self,command:Command)->Command{
+        mem_replace(&mut self.on_launch_command,command)
+    }
+
+    pub fn replace_on_close(&mut self,command:Command)->Command{
+        mem_replace(&mut self.on_close_command,command)
     }
 }
 
 impl Window{
-    pub fn on_close(&self,command:WindowCommand)->WindowResult<&Self>{
+    pub fn on_launch<LC:FnMut()+Send+Sync+'static>(&self,command:LC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
+        //
+        let new_command:Command=Box::new(command);
+        let previous_command:Command;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
@@ -35,16 +50,23 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
-            match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.as_window_commands_mut().on_close_command=command,
-                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
-            }
+            let Some(window_data)=window_data_unit.as_window_data_mut()else{
+                return Err(WindowError::DeletedWindow{window_id:window_index})
+            };
+            //
+            let window_commands:&mut WindowCommands=window_data.as_window_commands_mut();
+            previous_command=mem_replace(&mut window_commands.on_launch_command,new_command)
         }
+        drop(previous_command);
+        //
         Ok(self)
     }
 
-    pub fn on_launch(&self,command:WindowCommand)->WindowResult<&Self>{
+    pub fn on_close<CC:FnMut()+Send+Sync+'static>(&self,command:CC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
+        //
+        let new_command:Command=Box::new(command);
+        let previous_command:Command;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
@@ -52,11 +74,15 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
-            match window_data_unit.as_window_data_mut(){
-                Some(window_data)=>window_data.as_window_commands_mut().on_launch_command=command,
-                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
-            }
+            let Some(window_data)=window_data_unit.as_window_data_mut()else{
+                return Err(WindowError::DeletedWindow{window_id:window_index})
+            };
+            //
+            let window_commands:&mut WindowCommands=window_data.as_window_commands_mut();
+            previous_command=mem_replace(&mut window_commands.on_close_command,new_command)
         }
+        drop(previous_command);
+        //
         Ok(self)
     }
 }
