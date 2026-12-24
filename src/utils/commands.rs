@@ -1,1 +1,1 @@
-pub type Command=Box<dyn FnMut()+Send+Sync+'static>;
+pub type Command=Option<Box<dyn FnMut()+Send+Sync+'static>>;
