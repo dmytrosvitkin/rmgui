@@ -49,13 +49,10 @@ impl WindowCommand{
     fn replace_command<C:FnMut()+Send+Sync+'static>(&mut self,command:C)->Command{
         let command:Command=some_box_command(command);
         //
-        if self.is_some(){
-            return mem_replace(
-                self.as_command_mut(),
-                command
-            )
-        }
-        None
+        mem_replace(
+            self.as_command_mut(),
+            command
+        )
     }
 }
 
