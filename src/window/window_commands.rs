@@ -1,21 +1,19 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 use std::mem::replace as mem_replace;
 
-use crate::{Command, some_box_command};
+use crate::{Command,some_box_command};
 
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
 struct WindowCommand{
-    command:Command,
+    command:Option<Command>,
     is_running:bool
 }
 
 impl WindowCommand{
     fn new<C:FnMut()+Send+Sync+'static>(command:C)->Self{
-        let command:Command=some_box_command(command);
-        //
         Self{
-            command,
+            command:some_box_command(command),
             is_running:false
         }
     }
@@ -26,11 +24,11 @@ impl WindowCommand{
         )
     }
 
-    fn as_command(&self)->&Command{
+    fn as_command(&self)->&Option<Command>{
         &self.command
     }
 
-    fn as_command_mut(&mut self)->&mut Command{
+    fn as_command_mut(&mut self)->&mut Option<Command>{
         &mut self.command
     }
 
@@ -46,25 +44,41 @@ impl WindowCommand{
         self.is_running
     }
 
-    fn replace_command<C:FnMut()+Send+Sync+'static>(&mut self,command:C)->Command{
-        let command:Command=some_box_command(command);
-        //
+    fn replace_command<C:FnMut()+Send+Sync+'static>(&mut self,command:C)->Option<Command>{
         mem_replace(
             self.as_command_mut(),
-            command
+            some_box_command(command)
         )
+    }
+
+    fn take_window_command(&mut self)->Option<Command>{
+        if!self.is_running(){
+            self.is_running=true;
+            return self.command.take()
+        }
+        None
+    }
+
+    fn give_window_command(&mut self,command:Box<dyn FnMut()+Send+Sync+'static>)->Option<Command>{
+        self.is_running=false;
+        //
+        if self.command.is_none(){
+            self.command=Some(command);
+            return None
+        }
+        Some(command)
     }
 }
 
 pub struct WindowCommands{
-    on_launch_command:Command,
-    on_close_command:Command
+    on_launch_command:Option<Command>,
+    on_close_command:Option<Command>
 }
 
 impl WindowCommands{
     pub fn new<LC:FnMut()+Send+Sync+'static,CC:FnMut()+Send+Sync+'static>(on_launch_command:LC,on_close_command:CC)->Self{
-        let on_launch_command:Command=Some(Box::new(on_launch_command));
-        let on_close_command:Command=Some(Box::new(on_close_command));
+        let on_launch_command:Option<Command>=Some(Box::new(on_launch_command));
+        let on_close_command:Option<Command>=Some(Box::new(on_close_command));
         //
         Self{
             on_launch_command,
@@ -79,9 +93,9 @@ impl WindowCommands{
         )
     }
 
-    pub fn replace_on_launch<LC:FnMut()+Send+Sync+'static>(&mut self,command:LC)->Command{
-        let command:Command=some_box_command(command);
-        let on_launch_command:&mut Command=&mut self.on_launch_command;
+    pub fn replace_on_launch<LC:FnMut()+Send+Sync+'static>(&mut self,command:LC)->Option<Command>{
+        let command:Option<Command>=some_box_command(command);
+        let on_launch_command:&mut Option<Command>=&mut self.on_launch_command;
         //
         if on_launch_command.is_some(){
             return mem_replace(on_launch_command,command)
@@ -89,9 +103,9 @@ impl WindowCommands{
         None
     }
 
-    pub fn replace_on_close<CC:FnMut()+Send+Sync+'static>(&mut self,command:CC)->Command{
-        let command:Command=some_box_command(command);
-        let on_close_command:&mut Command=&mut self.on_close_command;
+    pub fn replace_on_close<CC:FnMut()+Send+Sync+'static>(&mut self,command:CC)->Option<Command>{
+        let command:Option<Command>=some_box_command(command);
+        let on_close_command:&mut Option<Command>=&mut self.on_close_command;
         //
         if on_close_command.is_some(){
             return mem_replace(on_close_command,command)
@@ -99,11 +113,11 @@ impl WindowCommands{
         None
     }
 
-    fn inner_replace_on_launch(&mut self,command:Command)->Command{
+    fn inner_replace_on_launch(&mut self,command:Option<Command>)->Option<Command>{
         mem_replace(&mut self.on_launch_command,command)
     }
 
-    fn inner_replace_on_close(&mut self,command:Command)->Command{
+    fn inner_replace_on_close(&mut self,command:Option<Command>)->Option<Command>{
         mem_replace(&mut self.on_close_command,command)
     }
 
@@ -116,8 +130,8 @@ impl Window{
     pub fn on_launch<LC:FnMut()+Send+Sync+'static>(&self,command:LC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         //
-        let new_command:Command=some_box_command(command);
-        let previous_command:Command;
+        let new_command:Option<Command>=some_box_command(command);
+        let previous_command:Option<Command>;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
@@ -140,8 +154,8 @@ impl Window{
     pub fn on_close<CC:FnMut()+Send+Sync+'static>(&self,command:CC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         //
-        let new_command:Command=some_box_command(command);
-        let previous_command:Command;
+        let new_command:Option<Command>=some_box_command(command);
+        let previous_command:Option<Command>;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
