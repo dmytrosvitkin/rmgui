@@ -1,7 +1,7 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 use std::mem::replace as mem_replace;
 
-use crate::{BoxedCommand,some_box_command};
+use crate::{BoxedCommand, box_command, some_box_command};
 
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
@@ -54,31 +54,43 @@ impl WindowCommand{
     fn take_window_command(&mut self)->Option<BoxedCommand>{
         if!self.is_running(){
             self.is_running=true;
+            //
             return self.command.take()
         }
         None
     }
 
-    fn give_window_command(&mut self,command:Box<dyn FnMut()+Send+Sync+'static>)->Option<BoxedCommand>{
-        self.is_running=false;
-        //
-        if self.command.is_none(){
-            self.command=Some(command);
-            return None
+    fn give_window_command(&mut self,command:Option<BoxedCommand>)->Option<BoxedCommand>{
+        if self.is_running(){// In case command was finished beforehand, somehow.
+            let command:BoxedCommand=command?;
+            //
+            self.is_running=false;
+            //
+            if self.command.is_none(){
+                self.command=Some(command);
+                return None
+            }
+            return Some(command)
         }
-        Some(command)
+        None
+    }
+}
+
+fn run_option_boxed_command(option_boxed_command:&mut Option<BoxedCommand>){
+    if let Some(boxed_command)=option_boxed_command{
+        boxed_command()
     }
 }
 
 pub struct WindowCommands{
-    on_launch_command:Option<BoxedCommand>,
-    on_close_command:Option<BoxedCommand>
+    on_launch_command:WindowCommand,
+    on_close_command:WindowCommand
 }
 
 impl WindowCommands{
     pub fn new<LC:FnMut()+Send+Sync+'static,CC:FnMut()+Send+Sync+'static>(on_launch_command:LC,on_close_command:CC)->Self{
-        let on_launch_command:Option<BoxedCommand>=Some(Box::new(on_launch_command));
-        let on_close_command:Option<BoxedCommand>=Some(Box::new(on_close_command));
+        let on_launch_command:WindowCommand=WindowCommand::new(on_launch_command);
+        let on_close_command:WindowCommand=WindowCommand::new(on_close_command);
         //
         Self{
             on_launch_command,
@@ -93,45 +105,28 @@ impl WindowCommands{
         )
     }
 
-    pub fn replace_on_launch<LC:FnMut()+Send+Sync+'static>(&mut self,command:LC)->Option<BoxedCommand>{
-        let command:Option<BoxedCommand>=some_box_command(command);
-        let on_launch_command:&mut Option<BoxedCommand>=&mut self.on_launch_command;
-        //
-        if on_launch_command.is_some(){
-            return mem_replace(on_launch_command,command)
-        }
-        None
+    pub fn as_on_launch_command(&self)->&WindowCommand{
+        &self.on_launch_command
     }
 
-    pub fn replace_on_close<CC:FnMut()+Send+Sync+'static>(&mut self,command:CC)->Option<BoxedCommand>{
-        let command:Option<BoxedCommand>=some_box_command(command);
-        let on_close_command:&mut Option<BoxedCommand>=&mut self.on_close_command;
-        //
-        if on_close_command.is_some(){
-            return mem_replace(on_close_command,command)
-        }
-        None
+    pub fn as_on_close_command(&self)->&WindowCommand{
+        &self.on_close_command
     }
 
-    fn inner_replace_on_launch(&mut self,command:Option<BoxedCommand>)->Option<BoxedCommand>{
-        mem_replace(&mut self.on_launch_command,command)
+    pub fn as_on_launch_command_mut(&mut self)->&mut WindowCommand{
+        &mut self.on_launch_command
     }
 
-    fn inner_replace_on_close(&mut self,command:Option<BoxedCommand>)->Option<BoxedCommand>{
-        mem_replace(&mut self.on_close_command,command)
+    pub fn as_on_close_command_mut(&mut self)->&mut WindowCommand{
+        &mut self.on_close_command
     }
-
-    fn run_on_launch(){}
-
-    fn run_on_close(){}
 }
 
 impl Window{
-    pub fn on_launch<LC:FnMut()+Send+Sync+'static>(&self,command:LC)->WindowResult<&Self>{
+    pub fn on_launch<LC:FnMut()+Send+Sync+'static>(&self,on_launch_command:LC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         //
-        let new_command:Option<BoxedCommand>=some_box_command(command);
-        let previous_command:Option<BoxedCommand>;
+        let previous_on_launch_command:Option<BoxedCommand>;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
@@ -139,23 +134,20 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
-            let Some(window_data)=window_data_unit.as_window_data_mut()else{
-                return Err(WindowError::DeletedWindow{window_id:window_index})
-            };
-            //
-            let window_commands:&mut WindowCommands=window_data.as_window_commands_mut();
-            previous_command=mem_replace(&mut window_commands.on_launch_command,new_command)
+            previous_on_launch_command=match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.as_window_commands_mut().as_on_launch_command_mut().replace_command(on_launch_command),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
         }
-        drop(previous_command);
+        drop(previous_on_launch_command);
         //
         Ok(self)
     }
 
-    pub fn on_close<CC:FnMut()+Send+Sync+'static>(&self,command:CC)->WindowResult<&Self>{
+    pub fn on_close<CC:FnMut()+Send+Sync+'static>(&self,on_close_command:CC)->WindowResult<&Self>{
         let window_index:usize=self.get_raw_window_id();
         //
-        let new_command:Option<BoxedCommand>=some_box_command(command);
-        let previous_command:Option<BoxedCommand>;
+        let previous_on_close_command:Option<BoxedCommand>;
         {
             let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
             //
@@ -163,14 +155,12 @@ impl Window{
                 return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
             };
             //
-            let Some(window_data)=window_data_unit.as_window_data_mut()else{
-                return Err(WindowError::DeletedWindow{window_id:window_index})
-            };
-            //
-            let window_commands:&mut WindowCommands=window_data.as_window_commands_mut();
-            previous_command=mem_replace(&mut window_commands.on_close_command,new_command)
+            previous_on_close_command=match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.as_window_commands_mut().as_on_close_command_mut().replace_command(on_close_command),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
         }
-        drop(previous_command);
+        drop(previous_on_close_command);
         //
         Ok(self)
     }
