@@ -42,3 +42,6 @@ pub mod window_title;
 
 pub mod window_commands;
     pub use window_commands::*;
+
+pub(super)mod platform;
+    use platform::*;

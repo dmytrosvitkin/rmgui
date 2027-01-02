@@ -215,4 +215,54 @@ impl Window{
             Err(window_error)=>Err(window_error)
         }
     }
+
+    pub(super)fn close(&self)->WindowResult<&Self>{
+        let window_index:usize=self.get_raw_window_id();
+        //
+        let mut option_boxed_command:Option<BoxedCommand>;
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            let Some(window_data_unit)=window_registry_write_guard.get_mut(window_index)else{
+                return Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+            };
+            //
+            option_boxed_command=match window_data_unit.as_window_data_mut(){
+                Some(window_data)=>window_data.as_window_commands_mut().as_on_close_command_mut().take_option_boxed_command(),
+                None=>return Err(WindowError::DeletedWindow{window_id:window_index})
+            }
+        }
+        run_option_boxed_command(&mut option_boxed_command);
+        //
+        let secondary_option_boxed_command:Option<BoxedCommand>;
+        let secondary_window_result:WindowResult<()>;
+        {
+            let mut window_registry_write_guard:RwLockWriteGuard<'_,Vec<WindowDataUnit>>=WINDOW_REGISTRY.write().expect(WR_POISONED);
+            //
+            match window_registry_write_guard.get_mut(window_index){
+                Some(window_data_unit)=>{
+                    match window_data_unit.as_window_data_mut(){
+                        Some(window_data)=>{
+                            secondary_option_boxed_command=window_data.as_window_commands_mut().as_on_close_command_mut().give_option_boxed_command(option_boxed_command);
+                            secondary_window_result=Ok(())
+                        },
+                        None=>{
+                            secondary_option_boxed_command=option_boxed_command;
+                            secondary_window_result=Err(WindowError::DeletedWindow{window_id:window_index})
+                        }
+                    }
+                },
+                None=>{
+                    secondary_option_boxed_command=option_boxed_command;
+                    secondary_window_result=Err(WindowError::UnexpectedOutOfBounds{window_index,window_registry_len:window_registry_write_guard.len()})
+                }
+            }
+        }
+        drop(secondary_option_boxed_command);
+        //
+        match secondary_window_result{
+            Ok(())=>Ok(self),
+            Err(window_error)=>Err(window_error)
+        }
+    }
 }
