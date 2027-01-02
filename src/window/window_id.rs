@@ -1,9 +1,9 @@
 #[derive(Debug,Clone,Copy)]
-pub(super)struct Id<T:Copy>{
+pub(super)struct WindowId<T:Copy>{
     id:T
 }
 
-impl<T:Copy>Id<T>{
+impl<T:Copy>WindowId<T>{
     pub(super)const fn new(id:T)->Self{
         Self{
             id

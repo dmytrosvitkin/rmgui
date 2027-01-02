@@ -1,6 +1,6 @@
 use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
 
-use crate::{WindowCommands, WindowConfig, window::Id, window_config};
+use crate::{WindowCommands,WindowConfig,window::WindowId,window_config};
 
 pub(super)static WINDOW_REGISTRY:RwLock<Vec<WindowDataUnit>>=RwLock::new(Vec::new());
 pub(super)const WR_POISONED:&str="[!] WINDOW_REGISTRY POISONED";
@@ -125,7 +125,7 @@ impl WindowDataUnit{
 
 #[derive(Debug,Clone,Copy)]
 pub struct Window{
-    window_id:Id<usize>
+    window_id:WindowId<usize>
 }
 
 #[derive(Debug,Clone,Copy)]
@@ -137,7 +137,7 @@ pub enum WindowError{
 pub type WindowResult<T>=Result<T,WindowError>;
 
 impl Window{
-    pub(super)const fn get_window_id(&self)->Id<usize>{
+    pub(super)const fn get_window_id(&self)->WindowId<usize>{
         self.window_id
     }
 
@@ -158,7 +158,7 @@ impl Window{
             //
             window_registry_write_guard.push(window_data_unit);
         }
-        Self{window_id:Id::new(window_index)}
+        Self{window_id:WindowId::new(window_index)}
     }
 
     pub fn new_default()->Self{

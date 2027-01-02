@@ -1,8 +1,8 @@
 pub mod window;
     pub use window::*;
 
-mod window_id;
-    use window_id::*;
+pub(self)mod window_id;
+    pub(self)use window_id::*;
 
 pub mod window_config;
     pub use window_config::*;
