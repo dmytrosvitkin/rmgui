@@ -1,7 +1,7 @@
-use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+use std::sync::{RwLockWriteGuard};
 use std::mem::replace as mem_replace;
 
-use crate::{BoxedCommand, box_command, some_box_command};
+use crate::{BoxedCommand,some_box_command};
 
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 

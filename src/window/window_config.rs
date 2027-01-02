@@ -1,8 +1,8 @@
-use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+use std::sync::{RwLockReadGuard,RwLockWriteGuard};
 
-use crate::utils::{Size,Position,Title};
+use crate::utils::{Title};
 
-use super::{WindowTitle,WindowIcons,WindowGeometry,WindowSize,WindowPosition,WindowLevel,WindowVisibilitySetting,WindowDecorationSetting,WindowFullscreenSetting};
+use super::{WindowTitle,WindowIcons,WindowGeometry,WindowVisibilitySetting,WindowDecorationSetting,WindowFullscreenSetting};
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
 
 #[derive(Clone)]

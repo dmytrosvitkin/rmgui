@@ -1,4 +1,4 @@
-use std::sync::{RwLock,RwLockReadGuard,RwLockWriteGuard};
+use std::sync::{RwLockReadGuard,RwLockWriteGuard};
 
 use super::{WindowSize,WindowPosition,WindowLevel};
 use super::{Window,WindowDataUnit,WindowError,WindowResult,window::{WINDOW_REGISTRY,WR_POISONED}};
